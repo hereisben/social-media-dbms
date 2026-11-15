@@ -16,11 +16,15 @@ app.get("/", (req, res) => {
 
 app.get("/api/db-test", async (req, res) => {
   try {
-    const result = await pool.query("SELECT NOW() AS current_time");
+    const result = await pool.query(
+      "SELECT CURRENT_USER AS db_user, CURRENT_DATABASE() AS db_name, NOW() AS current_time",
+    );
 
     res.json({
       message: "PostgreSQL connected successfully",
       currentTime: result.rows[0].current_time,
+      dbUser: result.rows[0].db_user,
+      dbName: result.rows[0].db_name,
     });
   } catch (error) {
     console.error("Database connection error:", error.message);
