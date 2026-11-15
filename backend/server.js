@@ -4,11 +4,25 @@ require("dotenv").config();
 
 const pool = require("./db");
 
+const userRoutes = require("./routes/users");
+const commentRoutes = require("./routes/comments");
+const friendshipRoutes = require("./routes/friendships");
+const likeRoutes = require("./routes/likes");
+const notificationRoutes = require("./routes/notifications");
+const postRoutes = require("./routes/posts");
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/users", userRoutes);
+app.use("/api/comments", commentRoutes);
+app.use("/api/friendships", friendshipRoutes);
+app.use("/api/likes", likeRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/posts", postRoutes);
 
 app.get("/", (req, res) => {
   res.json({ message: "Social Media API is running" });
