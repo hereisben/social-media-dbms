@@ -4,12 +4,13 @@ require("dotenv").config();
 
 const pool = require("./db");
 
-const userRoutes = require("./routes/users");
-const commentRoutes = require("./routes/comments");
-const friendshipRoutes = require("./routes/friendships");
-const likeRoutes = require("./routes/likes");
-const notificationRoutes = require("./routes/notifications");
-const postRoutes = require("./routes/posts");
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const postRoutes = require("./routes/postRoutes");
+const commentRoutes = require("./routes/commentRoutes");
+const likeRoutes = require("./routes/likeRoutes");
+const friendshipRoutes = require("./routes/friendshipRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,6 +18,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/friendships", friendshipRoutes);
