@@ -9,7 +9,8 @@
     "test:auth": "node tests/auth.test.js",
     "test:validation": "node tests/validation.test.js",
     "test:users": "node tests/users.test.js",
-    "test:posts": "node tests/posts.test.js"
+    "test:posts": "node tests/posts.test.js",
+    "test:comments": "node tests/comments.test.js"
   },
   "keywords": [],
   "author": "",
