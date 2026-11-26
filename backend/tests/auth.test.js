@@ -123,6 +123,21 @@ async function verifyEnvironment() {
   const health = await fetch(`${BASE_URL}/`);
 
   assert.ok(health.ok, "Express server is not reachable");
+
+  // Verify that the HTTP server uses the test database too.
+  const dbHealth = await fetch(`${BASE_URL}/api/db-test`);
+
+  assert.ok(dbHealth.ok, "Server database health check failed");
+
+  const serverDatabase = await dbHealth.json();
+
+  assert.equal(
+    serverDatabase.dbName,
+    TEST_DB,
+    "Refusing to run tests: Express server is not using social_media_test",
+  );
+
+  console.log("Server database verified:", serverDatabase.dbName);
 }
 
 async function cleanup() {
@@ -550,7 +565,28 @@ async function runTests() {
     const response = await request("GET", "/api/auth/me", undefined, token);
 
     assert.equal(response.status, 401);
+    assert.equal(response.data.message, "Invalid token");
   });
+
+  const invalidUserIds = [
+    ["zero user ID", 0],
+    ["fractional user ID", 1.5],
+    ["user ID exceeds PostgreSQL INTEGER", 2147483648],
+    ["unsafe JavaScript integer", Number.MAX_SAFE_INTEGER + 1],
+  ];
+
+  for (const [name, userId] of invalidUserIds) {
+    await check(`JWT with ${name} -> 401`, async () => {
+      const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+        algorithm: "HS256",
+      });
+
+      const response = await request("GET", "/api/auth/me", undefined, token);
+
+      assert.equal(response.status, 401);
+      assert.equal(response.data.message, "Invalid token");
+    });
+  }
 
   await check("JWT with alg none -> 401", async () => {
     const token = [
