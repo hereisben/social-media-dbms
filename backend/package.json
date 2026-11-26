@@ -12,7 +12,8 @@
     "test:posts": "node tests/posts.test.js",
     "test:comments": "node tests/comments.test.js",
     "test:likes": "node tests/likes.test.js",
-    "test:friendships": "node tests/friendships.test.js"
+    "test:friendships": "node tests/friendships.test.js",
+    "test:notifications": "node tests/notifications.test.js"
   },
   "keywords": [],
   "author": "",
