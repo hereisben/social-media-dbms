@@ -14,7 +14,6 @@ async function requireAuth(req, res, next) {
 
   let payload;
 
-  // 1. Verify JWT signature and expiration.
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
@@ -25,7 +24,6 @@ async function requireAuth(req, res, next) {
     });
   }
 
-  // 2. Validate the user ID.
   if (
     !payload ||
     typeof payload.userId !== "number" ||
@@ -38,7 +36,6 @@ async function requireAuth(req, res, next) {
     });
   }
 
-  // 3. Verify that the account still exists.
   try {
     const result = await pool.query(
       "SELECT user_id FROM users WHERE user_id = $1",
@@ -58,7 +55,6 @@ async function requireAuth(req, res, next) {
     });
   }
 
-  // 4. Attach the authenticated user's identity.
   req.user = { userId: payload.userId };
 
   next();

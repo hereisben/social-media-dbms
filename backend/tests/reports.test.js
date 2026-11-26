@@ -30,10 +30,6 @@ let failed = 0;
 let baseline;
 let environmentVerified = false;
 
-// ------------------------------------------------
-// TEST HELPERS
-// ------------------------------------------------
-
 async function check(name, callback) {
   try {
     await callback();
@@ -217,9 +213,7 @@ function assertActivity(row, user, postCount, commentCount) {
   });
 }
 
-// ------------------------------------------------
 // INDEPENDENT SQL REFERENCE QUERIES
-// ------------------------------------------------
 
 // Use correlated subqueries rather than the
 // production JOIN + GROUP BY implementation.
@@ -289,10 +283,6 @@ async function expectedUsersWithoutPosts() {
 
   return result.rows;
 }
-
-// ------------------------------------------------
-// SETUP AND CLEANUP
-// ------------------------------------------------
 
 async function setup() {
   for (const name of Object.keys(accounts)) {
@@ -392,16 +382,8 @@ async function cleanup() {
   console.log(`Cleanup: deleted ${result.rowCount} test user(s)`);
 }
 
-// ------------------------------------------------
-// INTEGRATION TESTS
-// ------------------------------------------------
-
 async function runTests() {
   const { alice, bob, charlie, david, emma } = users;
-
-  // ==============================================
-  // 1. AUTHENTICATION — 4 TESTS
-  // ==============================================
 
   console.log("\n--- Authentication ---");
 
@@ -429,10 +411,6 @@ async function runTests() {
       assert.equal(response.status, 401);
     }
   });
-
-  // ==============================================
-  // 2. TOP POSTS — 12 TESTS
-  // ==============================================
 
   console.log("\n--- Top Posts Report ---");
 
@@ -563,10 +541,6 @@ async function runTests() {
       assert.equal(response.status, 400);
     }
   });
-
-  // ==============================================
-  // 3. MOST ACTIVE USERS — 12 TESTS
-  // ==============================================
 
   console.log("\n--- Most Active Users Report ---");
 
@@ -718,10 +692,6 @@ async function runTests() {
     }
   });
 
-  // ==============================================
-  // 4. USERS WITHOUT POSTS — 8 TESTS
-  // ==============================================
-
   console.log("\n--- Users Without Posts Report ---");
 
   await check("Retrieve users without posts -> 200", async () => {
@@ -812,10 +782,6 @@ async function runTests() {
       assert.deepEqual(response.data.users, expected);
     },
   );
-
-  // ==============================================
-  // 5. CROSS-MODULE CONSISTENCY — 4 TESTS
-  // ==============================================
 
   console.log("\n--- Cross-module Consistency ---");
 
@@ -951,10 +917,6 @@ async function runTests() {
     },
   );
 }
-
-// ------------------------------------------------
-// MAIN
-// ------------------------------------------------
 
 async function main() {
   let executionError = null;

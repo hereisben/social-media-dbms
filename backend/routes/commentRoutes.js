@@ -8,7 +8,6 @@ const { parseId, parseText } = require("../utils/validation");
 
 const router = express.Router();
 
-// All comment routes require authentication.
 router.use(requireAuth);
 
 // GET /api/comments/post/:postId

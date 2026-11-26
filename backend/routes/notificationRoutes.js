@@ -8,7 +8,6 @@ const { parseId, parseLimit } = require("../utils/validation");
 
 const router = express.Router();
 
-// All notification routes require authentication.
 router.use(requireAuth);
 
 // GET /api/notifications?limit=20

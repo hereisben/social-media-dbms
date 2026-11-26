@@ -8,7 +8,6 @@ const { parseId } = require("../utils/validation");
 
 const router = express.Router();
 
-// All like routes require authentication.
 router.use(requireAuth);
 
 // GET /api/likes/:postId

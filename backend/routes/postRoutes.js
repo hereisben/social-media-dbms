@@ -13,7 +13,6 @@ const {
 
 const router = express.Router();
 
-// All post routes require authentication.
 router.use(requireAuth);
 
 // GET /api/posts?limit=20&offset=0

@@ -32,10 +32,6 @@ let environmentVerified = false;
 let aliceRows;
 let bobRows;
 
-// ------------------------------------------------
-// TEST HELPERS
-// ------------------------------------------------
-
 async function check(name, callback) {
   try {
     await callback();
@@ -204,10 +200,6 @@ function publicNotification(row) {
   };
 }
 
-// ------------------------------------------------
-// SETUP AND CLEANUP
-// ------------------------------------------------
-
 async function setup() {
   for (const name of Object.keys(accounts)) {
     users[name] = await registerAccount(accounts[name]);
@@ -287,10 +279,6 @@ async function cleanup() {
   console.log(`Cleanup: deleted ${result.rowCount} test user(s)`);
 }
 
-// ------------------------------------------------
-// INTEGRATION TESTS
-// ------------------------------------------------
-
 async function runTests() {
   const { alice, bob, charlie } = users;
 
@@ -301,10 +289,6 @@ async function runTests() {
   const bobUnreadId = bobRows.find((row) => !row.is_read).notification_id;
 
   const bobReadId = bobRows.find((row) => row.is_read).notification_id;
-
-  // ==============================================
-  // 1. AUTHENTICATION — 7 TESTS
-  // ==============================================
 
   console.log("\n--- Authentication ---");
 
@@ -344,10 +328,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ==============================================
-  // 2. LIST NOTIFICATIONS — 10 TESTS
-  // ==============================================
 
   console.log("\n--- List Notifications ---");
 
@@ -466,10 +446,6 @@ async function runTests() {
     }
   });
 
-  // ==============================================
-  // 3. UNREAD COUNT — 5 TESTS
-  // ==============================================
-
   console.log("\n--- Unread Count ---");
 
   await check("Alice has 23 unread notifications", async () => {
@@ -505,10 +481,6 @@ async function runTests() {
     assert.equal(response.status, 200);
     assert.deepEqual(response.data, { unread: 1 });
   });
-
-  // ==============================================
-  // 4. MARK ONE AS READ — 10 TESTS
-  // ==============================================
 
   console.log("\n--- Mark One as Read ---");
 
@@ -590,10 +562,6 @@ async function runTests() {
     },
   );
 
-  // ==============================================
-  // 5. MARK ALL AS READ — 6 TESTS
-  // ==============================================
-
   console.log("\n--- Mark All as Read ---");
 
   await check("Mark all read for empty account returns zero", async () => {
@@ -657,10 +625,6 @@ async function runTests() {
     assert.deepEqual(await getNotifications(alice), before);
   });
 
-  // ==============================================
-  // 6. DELETE ONE NOTIFICATION — 9 TESTS
-  // ==============================================
-
   console.log("\n--- Delete One Notification ---");
 
   for (const [name, id] of [
@@ -720,10 +684,6 @@ async function runTests() {
   await check("Repeated deletion -> 404", async () => {
     await expectRejected("DELETE", `/${aliceReadId}`, alice, 404);
   });
-
-  // ==============================================
-  // 7. CLEAR READ NOTIFICATIONS — 6 TESTS
-  // ==============================================
 
   console.log("\n--- Clear Read Notifications ---");
 
@@ -792,10 +752,6 @@ async function runTests() {
     assert.equal(response.data.deleted_count, 0);
     assert.equal(await getUnread(charlie), 0);
   });
-
-  // ==============================================
-  // 8. CROSS-MODULE CONSISTENCY — 7 TESTS
-  // ==============================================
 
   console.log("\n--- Cross-module Consistency ---");
 
@@ -1060,10 +1016,6 @@ async function runTests() {
     },
   );
 }
-
-// ------------------------------------------------
-// MAIN
-// ------------------------------------------------
 
 async function main() {
   let executionError = null;

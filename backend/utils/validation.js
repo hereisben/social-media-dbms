@@ -1,6 +1,5 @@
 const MAX_INT = 2147483647;
 
-// Validate a positive PostgreSQL INTEGER.
 function parseId(value) {
   if (typeof value === "string") {
     if (!/^\d+$/.test(value)) {
@@ -22,7 +21,6 @@ function parseId(value) {
   return value;
 }
 
-// Validate a pagination limit.
 function parseLimit(value, defaultValue = 20, maxValue = 100) {
   if (value === undefined) {
     return defaultValue;
@@ -37,7 +35,6 @@ function parseLimit(value, defaultValue = 20, maxValue = 100) {
   return limit;
 }
 
-// Validate a pagination offset.
 function parseOffset(value) {
   if (value === undefined) {
     return 0;
@@ -63,7 +60,6 @@ function parseOffset(value) {
   return value;
 }
 
-// Validate and normalize text input.
 function parseText(value, maxLength, allowEmpty = false) {
   if (typeof value !== "string") {
     return null;

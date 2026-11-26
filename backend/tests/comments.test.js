@@ -53,10 +53,6 @@ const initialContent = `Initial comment ${suffix}`;
 const createdContent = `Created comment ${suffix}`;
 const updatedContent = `Updated comment ${suffix}`;
 
-// ------------------------------------------------
-// TEST HELPERS
-// ------------------------------------------------
-
 async function check(name, callback) {
   try {
     await callback();
@@ -178,10 +174,6 @@ async function getCommentNotifications(userId) {
   return result.rows;
 }
 
-// ------------------------------------------------
-// SETUP AND CLEANUP
-// ------------------------------------------------
-
 async function setup() {
   alice = await registerAccount(accounts.alice);
   bob = await registerAccount(accounts.bob);
@@ -263,15 +255,7 @@ async function cleanup() {
   console.log(`Cleanup: deleted ${result.rowCount} test user(s)`);
 }
 
-// ------------------------------------------------
-// INTEGRATION TESTS
-// ------------------------------------------------
-
 async function runTests() {
-  // ==============================================
-  // 1. AUTHENTICATION — 5 TESTS
-  // ==============================================
-
   console.log("\n--- Authentication ---");
 
   const protectedRequests = [
@@ -299,10 +283,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ==============================================
-  // 2. RETRIEVE COMMENTS — 8 TESTS
-  // ==============================================
 
   console.log("\n--- Retrieve Comments ---");
 
@@ -421,10 +401,6 @@ async function runTests() {
     assert.equal(response.status, 400);
   });
 
-  // ==============================================
-  // 3. CREATE COMMENT — 12 TESTS
-  // ==============================================
-
   console.log("\n--- Create Comment ---");
 
   const invalidCreateCases = [
@@ -534,10 +510,6 @@ async function runTests() {
     assert.equal(comment.user_id, bob.id);
   });
 
-  // ==============================================
-  // 4. NOTIFICATIONS — 4 TESTS
-  // ==============================================
-
   console.log("\n--- Comment Notifications ---");
 
   await check("Cross-user comments notify post owner", async () => {
@@ -602,10 +574,6 @@ async function runTests() {
 
     assert.deepEqual(after, before);
   });
-
-  // ==============================================
-  // 5. UPDATE COMMENT — 10 TESTS
-  // ==============================================
 
   console.log("\n--- Update Comment ---");
 
@@ -734,10 +702,6 @@ async function runTests() {
       assert.equal(comment.user_id, bob.id);
     },
   );
-
-  // ==============================================
-  // 6. DELETE COMMENT — 10 TESTS
-  // ==============================================
 
   console.log("\n--- Delete Comment ---");
 
@@ -895,10 +859,6 @@ async function runTests() {
     },
   );
 }
-
-// ------------------------------------------------
-// MAIN
-// ------------------------------------------------
 
 async function main() {
   let executionError = null;

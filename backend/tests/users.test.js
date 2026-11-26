@@ -27,7 +27,6 @@ let userId;
 let baseline;
 let environmentVerified = false;
 
-// Execute an individual test.
 async function check(name, callback) {
   try {
     await callback();
@@ -40,7 +39,6 @@ async function check(name, callback) {
   }
 }
 
-// Send an HTTP request.
 async function request(method, path, body, authToken) {
   const headers = {};
 
@@ -74,7 +72,6 @@ async function request(method, path, body, authToken) {
   };
 }
 
-// Record counts for all six database tables.
 async function getCounts() {
   const result = await pool.query(`
     SELECT
@@ -112,7 +109,6 @@ async function verifyEnvironment() {
   console.log("Server database verified:", health.data.dbName);
 }
 
-// Register a temporary account for testing.
 async function setup() {
   const response = await request("POST", "/api/auth/register", account);
 
@@ -145,10 +141,6 @@ async function cleanup() {
 }
 
 async function runTests() {
-  // ------------------------------------------------
-  // 1. AUTHENTICATION
-  // ------------------------------------------------
-
   console.log("\n--- Authentication ---");
 
   await check("Search without JWT -> 401", async () => {
@@ -173,10 +165,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ------------------------------------------------
-  // 2. USER SEARCH
-  // ------------------------------------------------
 
   console.log("\n--- User Search ---");
 
@@ -316,10 +304,6 @@ async function runTests() {
     }
   });
 
-  // ------------------------------------------------
-  // 3. USER PROFILE
-  // ------------------------------------------------
-
   console.log("\n--- User Profile ---");
 
   await check("Retrieve own profile -> 200", async () => {
@@ -409,10 +393,6 @@ async function runTests() {
 
     assert.equal(response.status, 400);
   });
-
-  // ------------------------------------------------
-  // 4. UPDATE PROFILE
-  // ------------------------------------------------
 
   console.log("\n--- Update Profile ---");
 
@@ -585,10 +565,6 @@ async function runTests() {
     assert.deepEqual(after.rows, before.rows);
   });
 
-  // ------------------------------------------------
-  // 5. CHANGE PASSWORD
-  // ------------------------------------------------
-
   console.log("\n--- Change Password ---");
 
   await check("Change password without JWT -> 401", async () => {
@@ -720,10 +696,6 @@ async function runTests() {
 
     token = response.data.token;
   });
-
-  // ------------------------------------------------
-  // 6. DELETE ACCOUNT
-  // ------------------------------------------------
 
   console.log("\n--- Delete Account ---");
 

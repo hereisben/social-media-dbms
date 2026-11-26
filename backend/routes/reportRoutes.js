@@ -8,7 +8,6 @@ const { parseLimit } = require("../utils/validation");
 
 const router = express.Router();
 
-// All report routes require authentication.
 router.use(requireAuth);
 
 // GET /api/reports/top-posts?limit=20

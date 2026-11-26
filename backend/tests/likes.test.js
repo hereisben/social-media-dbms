@@ -41,10 +41,6 @@ let charlie;
 let postId;
 let emptyPostId;
 
-// ------------------------------------------------
-// TEST HELPERS
-// ------------------------------------------------
-
 async function check(name, callback) {
   try {
     await callback();
@@ -195,10 +191,6 @@ async function getLikeNotifications(userId) {
   return result.rows;
 }
 
-// ------------------------------------------------
-// SETUP AND CLEANUP
-// ------------------------------------------------
-
 async function setup() {
   alice = await registerAccount(accounts.alice);
   bob = await registerAccount(accounts.bob);
@@ -247,15 +239,7 @@ async function cleanup() {
   console.log(`Cleanup: deleted ${result.rowCount} test user(s)`);
 }
 
-// ------------------------------------------------
-// INTEGRATION TESTS
-// ------------------------------------------------
-
 async function runTests() {
-  // ==============================================
-  // 1. AUTHENTICATION — 4 TESTS
-  // ==============================================
-
   console.log("\n--- Authentication ---");
 
   for (const method of ["GET", "POST", "DELETE"]) {
@@ -276,10 +260,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ==============================================
-  // 2. RETRIEVE LIKERS — 7 TESTS
-  // ==============================================
 
   console.log("\n--- Retrieve Likers ---");
 
@@ -381,10 +361,6 @@ async function runTests() {
 
     assert.equal(response.status, 400);
   });
-
-  // ==============================================
-  // 3. LIKE POST — 9 TESTS
-  // ==============================================
 
   console.log("\n--- Like Post ---");
 
@@ -489,10 +465,6 @@ async function runTests() {
     assert.equal(await hasLike(charlie.id, emptyPostId), false);
   });
 
-  // ==============================================
-  // 4. NOTIFICATIONS — 6 TESTS
-  // ==============================================
-
   console.log("\n--- Like Notifications ---");
 
   await check("Cross-user likes notify post owner", async () => {
@@ -559,10 +531,6 @@ async function runTests() {
 
     assert.equal(notifications.length, 2);
   });
-
-  // ==============================================
-  // 5. UNLIKE POST — 10 TESTS
-  // ==============================================
 
   console.log("\n--- Unlike Post ---");
 
@@ -698,10 +666,6 @@ async function runTests() {
     assert.equal(newNotification.is_read, false);
   });
 
-  // ==============================================
-  // 6. CROSS-MODULE CONSISTENCY — 4 TESTS
-  // ==============================================
-
   console.log("\n--- Cross-module Consistency ---");
 
   await check("Post details reflects correct like_count", async () => {
@@ -820,10 +784,6 @@ async function runTests() {
     },
   );
 }
-
-// ------------------------------------------------
-// MAIN
-// ------------------------------------------------
 
 async function main() {
   let executionError = null;

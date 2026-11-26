@@ -30,7 +30,6 @@ let environmentVerified = false;
 
 const postContent = `Database testing ${suffix}`;
 
-// Execute an individual test.
 async function check(name, callback) {
   try {
     await callback();
@@ -43,7 +42,6 @@ async function check(name, callback) {
   }
 }
 
-// Send an HTTP request.
 async function request(method, path, body, authToken) {
   const headers = {};
 
@@ -77,7 +75,6 @@ async function request(method, path, body, authToken) {
   };
 }
 
-// Record counts for all six tables.
 async function getCounts() {
   const result = await pool.query(`
     SELECT
@@ -111,7 +108,6 @@ async function verifyEnvironment() {
   console.log("Server database verified:", health.data.dbName);
 }
 
-// Create isolated temporary test data.
 async function setup() {
   const response = await request("POST", "/api/auth/register", account);
 
@@ -170,10 +166,6 @@ async function cleanup() {
 }
 
 async function runTests() {
-  // ------------------------------------------------
-  // 1. AUTHENTICATION
-  // ------------------------------------------------
-
   console.log("\n--- Authentication ---");
 
   const protectedPaths = [
@@ -201,10 +193,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ------------------------------------------------
-  // 2. HOME FEED
-  // ------------------------------------------------
 
   console.log("\n--- Home Feed ---");
 
@@ -389,10 +377,6 @@ async function runTests() {
     assert.equal(response.status, 400);
   });
 
-  // ------------------------------------------------
-  // 3. POST SEARCH
-  // ------------------------------------------------
-
   console.log("\n--- Post Search ---");
 
   await check("Search by content -> 200", async () => {
@@ -502,10 +486,6 @@ async function runTests() {
     assert.equal(response.status, 200);
     assert.deepEqual(response.data.posts, []);
   });
-
-  // ------------------------------------------------
-  // 4. USER'S POSTS
-  // ------------------------------------------------
 
   console.log("\n--- User Posts ---");
 
@@ -620,10 +600,6 @@ async function runTests() {
     assert.equal(response.status, 400);
   });
 
-  // ------------------------------------------------
-  // 5. POST DETAILS
-  // ------------------------------------------------
-
   console.log("\n--- Post Details ---");
 
   await check("Retrieve post details -> 200", async () => {
@@ -724,10 +700,6 @@ async function runTests() {
 
     assert.equal(response.status, 400);
   });
-
-  // ------------------------------------------------
-  // 6. CREATE POST
-  // ------------------------------------------------
 
   console.log("\n--- Create Post ---");
 
@@ -859,10 +831,6 @@ async function runTests() {
     assert.equal(result.rowCount, 1);
     assert.equal(result.rows[0].user_id, userId);
   });
-
-  // ------------------------------------------------
-  // 7. UPDATE POST
-  // ------------------------------------------------
 
   console.log("\n--- Update Post ---");
 
@@ -1022,10 +990,6 @@ async function runTests() {
     assert.equal(after.rowCount, 1);
     assert.equal(after.rows[0].content, target.content);
   });
-
-  // ------------------------------------------------
-  // 8. DELETE POST
-  // ------------------------------------------------
 
   console.log("\n--- Delete Post ---");
 

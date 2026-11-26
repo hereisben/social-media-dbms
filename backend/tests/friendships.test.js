@@ -40,10 +40,6 @@ let failed = 0;
 let baseline;
 let environmentVerified = false;
 
-// ------------------------------------------------
-// TEST HELPERS
-// ------------------------------------------------
-
 async function check(name, callback) {
   try {
     await callback();
@@ -188,10 +184,6 @@ async function getFriendNotifications(user) {
   return result.rows;
 }
 
-// ------------------------------------------------
-// SETUP AND CLEANUP
-// ------------------------------------------------
-
 async function setup() {
   for (const name of names) {
     users[name] = await registerAccount(accounts[name]);
@@ -247,16 +239,8 @@ async function cleanup() {
   console.log(`Cleanup: deleted ${result.rowCount} test user(s)`);
 }
 
-// ------------------------------------------------
-// INTEGRATION TESTS
-// ------------------------------------------------
-
 async function runTests() {
   const { alice, bob, charlie, david, emma, frank, grace, henry } = users;
-
-  // ==============================================
-  // 1. AUTHENTICATION — 6 TESTS
-  // ==============================================
 
   console.log("\n--- Authentication ---");
 
@@ -286,10 +270,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ==============================================
-  // 2. FRIEND LIST — 6 TESTS
-  // ==============================================
 
   console.log("\n--- Friend List ---");
 
@@ -365,10 +345,6 @@ async function runTests() {
     assert.deepEqual(response.data.friends, []);
   });
 
-  // ==============================================
-  // 3. INCOMING REQUESTS — 5 TESTS
-  // ==============================================
-
   console.log("\n--- Incoming Requests ---");
 
   await check("Retrieve incoming requests -> 200", async () => {
@@ -419,10 +395,6 @@ async function runTests() {
 
     assertPublicUsers(response.data.requests);
   });
-
-  // ==============================================
-  // 4. OUTGOING REQUESTS — 5 TESTS
-  // ==============================================
 
   console.log("\n--- Outgoing Requests ---");
 
@@ -478,10 +450,6 @@ async function runTests() {
 
     assertPublicUsers(response.data.requests);
   });
-
-  // ==============================================
-  // 5. RELATIONSHIP STATUS — 10 TESTS
-  // ==============================================
 
   console.log("\n--- Relationship Status ---");
 
@@ -580,10 +548,6 @@ async function runTests() {
 
     assert.equal(response.status, 400);
   });
-
-  // ==============================================
-  // 6. MUTUAL FRIEND SUGGESTIONS — 8 TESTS
-  // ==============================================
 
   console.log("\n--- Mutual Friend Suggestions ---");
 
@@ -690,7 +654,6 @@ async function runTests() {
 async function runWriteTests() {
   const { alice, bob, charlie, david, emma, frank, grace, henry } = users;
 
-  // Helper for authenticated friendship operations.
   async function write(method, path, user, body) {
     return request(method, `/api/friendships${path}`, body, user.token);
   }
@@ -721,10 +684,6 @@ async function runWriteTests() {
     assert.equal(notification.is_read, false);
   }
 
-  // ==============================================
-  // 7. WRITE AUTHENTICATION — 4 TESTS
-  // ==============================================
-
   console.log("\n--- Write Authentication ---");
 
   const protectedWrites = [
@@ -744,10 +703,6 @@ async function runWriteTests() {
       assert.deepEqual(await getCounts(), before);
     });
   }
-
-  // ==============================================
-  // 8. SEND FRIEND REQUEST — 12 TESTS
-  // ==============================================
 
   console.log("\n--- Send Friend Request ---");
 
@@ -877,10 +832,6 @@ async function runWriteTests() {
     );
   });
 
-  // ==============================================
-  // 9. ACCEPT FRIEND REQUEST — 10 TESTS
-  // ==============================================
-
   console.log("\n--- Accept Friend Request ---");
 
   const invalidAcceptCases = [
@@ -975,10 +926,6 @@ async function runWriteTests() {
     },
   );
 
-  // ==============================================
-  // 10. DECLINE FRIEND REQUEST — 10 TESTS
-  // ==============================================
-
   console.log("\n--- Decline Friend Request ---");
 
   const invalidDeclineCases = [
@@ -1067,10 +1014,6 @@ async function runWriteTests() {
     );
   });
 
-  // ==============================================
-  // 11. REMOVE RELATIONSHIP — 10 TESTS
-  // ==============================================
-
   console.log("\n--- Remove Relationship ---");
 
   const invalidRemoveCases = [
@@ -1156,10 +1099,6 @@ async function runWriteTests() {
 
     assert.equal(await getRelationship(alice, frank), null);
   });
-
-  // ==============================================
-  // 12. CROSS-MODULE CONSISTENCY — 4 TESTS
-  // ==============================================
 
   console.log("\n--- Cross-module Consistency ---");
 
@@ -1360,10 +1299,6 @@ async function runWriteTests() {
     );
   });
 }
-
-// ------------------------------------------------
-// MAIN
-// ------------------------------------------------
 
 async function main() {
   let executionError = null;

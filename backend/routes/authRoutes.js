@@ -96,12 +96,27 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const result = await pool.query(Q.users.findForLogin, [identifier.trim()]);
+    const cleanIdentifier = identifier.trim();
+
+    if (
+      cleanIdentifier.length > 255 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        message: "Invalid identifier or password",
+      });
+    }
+
+    // Emails are case-insensitive; usernames are not.
+    const loginIdentifier = cleanIdentifier.includes("@")
+      ? cleanIdentifier.toLowerCase()
+      : cleanIdentifier;
+
+    const result = await pool.query(Q.users.findForLogin, [loginIdentifier]);
 
     const user = result.rows[0];
 
-    // Seed accounts use placeholder hashes.
-    // They cannot authenticate with real passwords.
+    // Seed accounts cannot authenticate.
     const validPassword =
       user &&
       user.password_hash.startsWith("$2") &&
@@ -124,6 +139,7 @@ router.post("/login", async (req, res) => {
     });
   } catch (error) {
     console.error("Login error:", error);
+
     return res.status(500).json({
       message: "Login failed",
     });

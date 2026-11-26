@@ -19,7 +19,7 @@ function check(name, actual, expected) {
 
 console.log("\n=== VALIDATION UNIT TESTS ===");
 
-// 1. ID validation
+// IDs
 console.log("\n--- ID Validation ---");
 
 check("Valid string ID", parseId("5"), 5);
@@ -30,7 +30,7 @@ check("Negative ID", parseId("-1"), null);
 check("Zero ID", parseId("0"), null);
 check("PostgreSQL INTEGER overflow", parseId("2147483648"), null);
 
-// 2. Limit validation
+// Limits
 console.log("\n--- Limit Validation ---");
 
 check("Default limit", parseLimit(undefined), 20);
@@ -38,7 +38,7 @@ check("Valid limit", parseLimit("50"), 50);
 check("Limit exceeds maximum", parseLimit("101"), null);
 check("Zero limit", parseLimit("0"), null);
 
-// 3. Offset validation
+// Offsets
 console.log("\n--- Offset Validation ---");
 
 check("Default offset", parseOffset(undefined), 0);
@@ -46,7 +46,7 @@ check("Zero offset", parseOffset("0"), 0);
 check("Valid offset", parseOffset("40"), 40);
 check("Negative offset", parseOffset("-1"), null);
 
-// 4. Text validation
+// Text
 console.log("\n--- Text Validation ---");
 
 check("Trim whitespace", parseText(" Hello ", 2000), "Hello");
