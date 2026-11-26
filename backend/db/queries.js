@@ -28,6 +28,12 @@ const users = {
     FROM users
     WHERE username = $1 OR email = $1`,
 
+  // SELECT. Retrieve password hash for password verification. [me]
+  findPasswordById: `
+  SELECT password_hash
+  FROM users
+  WHERE user_id = $1`,
+
   // SELECT. Profile page with counts. [user_id]
   profile: `
     SELECT u.user_id, u.username, u.bio, u.created_at,
@@ -48,20 +54,38 @@ const users = {
     ORDER BY username
     LIMIT $2`,
 
-  // UPDATE. Edit profile. [me, email, bio] -> updated user
+  // UPDATE. Edit own profile. [me, email, bio]
+  // NULL means the field was not provided.
   updateProfile: `
-    UPDATE users
-    SET email = $2, bio = $3
-    WHERE user_id = $1
-    RETURNING user_id, username, email, bio`,
+  UPDATE users
+  SET email = COALESCE($2, email),
+      bio = COALESCE($3, bio)
+  WHERE user_id = $1
+  RETURNING user_id, username, email, bio`,
 
   // UPDATE. Change password (app hashes it first). [me, new password_hash]
   updatePassword: `
     UPDATE users SET password_hash = $2 WHERE user_id = $1`,
 
+  // UPDATE. Change password only if the verified hash is unchanged.
+  // [me, new password_hash, current password_hash]
+  changePassword: `
+  UPDATE users
+  SET password_hash = $2
+  WHERE user_id = $1
+    AND password_hash = $3
+  RETURNING user_id`,
+
   // DELETE. Delete account. Cascades to posts, comments, likes, friendships, notifications. [me]
   remove: `
     DELETE FROM users WHERE user_id = $1 RETURNING user_id`,
+
+  // DELETE. Delete account after password verification. [me, verified hash]
+  removeVerified: `
+  DELETE FROM users
+  WHERE user_id = $1
+    AND password_hash = $2
+  RETURNING user_id`,
 };
 
 const posts = {
@@ -366,4 +390,12 @@ const reports = {
     ORDER BY u.username`,
 };
 
-module.exports = { users, posts, comments, likes, friendships, notifications, reports };
+module.exports = {
+  users,
+  posts,
+  comments,
+  likes,
+  friendships,
+  notifications,
+  reports,
+};
