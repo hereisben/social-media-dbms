@@ -36,12 +36,23 @@ const deletedAccount = {
   password: "DeleteTest123!",
 };
 
-const testUsernames = [account.username, deletedAccount.username];
+const boundaryAccount = {
+  username: `boundary_${suffix}`,
+  email: `boundary_${suffix}@example.com`,
+  password: "A".repeat(70) + "é",
+};
+
+const testUsernames = [
+  account.username,
+  deletedAccount.username,
+  boundaryAccount.username,
+];
 
 let passed = 0;
 let failed = 0;
 let primaryUserId;
 let primaryToken;
+let registrationUser;
 let initialCounts;
 
 async function check(name, callback) {
@@ -123,6 +134,21 @@ async function verifyEnvironment() {
   const health = await fetch(`${BASE_URL}/`);
 
   assert.ok(health.ok, "Express server is not reachable");
+
+  // Verify that the HTTP server uses the test database too.
+  const dbHealth = await fetch(`${BASE_URL}/api/db-test`);
+
+  assert.ok(dbHealth.ok, "Server database health check failed");
+
+  const serverDatabase = await dbHealth.json();
+
+  assert.equal(
+    serverDatabase.dbName,
+    TEST_DB,
+    "Refusing to run tests: Express server is not using social_media_test",
+  );
+
+  console.log("Server database verified:", serverDatabase.dbName);
 }
 
 async function cleanup() {
@@ -144,10 +170,6 @@ async function runTests() {
   initialCounts = await getCounts();
   console.log("Before tests:", initialCounts);
 
-  // ------------------------------------------------
-  // 1. REGISTRATION
-  // ------------------------------------------------
-
   console.log("\n--- Registration ---");
 
   await check("Register new account -> 201", async () => {
@@ -162,6 +184,7 @@ async function runTests() {
 
     primaryUserId = response.data.user.user_id;
     primaryToken = response.data.token;
+    registrationUser = response.data.user;
   });
 
   if (!primaryUserId || !primaryToken) {
@@ -176,16 +199,9 @@ async function runTests() {
   });
 
   await check("Registration does not expose password", async () => {
-    const response = await request(
-      "GET",
-      "/api/auth/me",
-      undefined,
-      primaryToken,
-    );
-
-    assert.equal(response.status, 200);
-    assert.equal(response.data.user.password, undefined);
-    assert.equal(response.data.user.password_hash, undefined);
+    assert.ok(registrationUser);
+    assert.equal(registrationUser.password, undefined);
+    assert.equal(registrationUser.password_hash, undefined);
   });
 
   await check("Duplicate username -> 409", async () => {
@@ -313,10 +329,6 @@ async function runTests() {
     });
   }
 
-  // ------------------------------------------------
-  // 2. PASSWORD SECURITY
-  // ------------------------------------------------
-
   console.log("\n--- Password Security ---");
 
   let storedHash;
@@ -344,10 +356,6 @@ async function runTests() {
   await check("bcrypt rejects incorrect password", async () => {
     assert.equal(await bcrypt.compare("WrongPassword123!", storedHash), false);
   });
-
-  // ------------------------------------------------
-  // 3. LOGIN
-  // ------------------------------------------------
 
   console.log("\n--- Login ---");
 
@@ -433,9 +441,166 @@ async function runTests() {
     });
   }
 
-  // ------------------------------------------------
-  // 4. JWT VALIDATION
-  // ------------------------------------------------
+  console.log("\n--- Targeted Login Hardening ---");
+
+  await check("Login with uppercase email -> 200", async () => {
+    const response = await request("POST", "/api/auth/login", {
+      identifier: account.email.toUpperCase(),
+      password: account.password,
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.data.user.user_id, primaryUserId);
+    assert.equal(response.data.user.email, account.email);
+    assert.ok(response.data.token);
+  });
+
+  await check("Login with mixed-case email -> 200", async () => {
+    const mixedEmail = account.email.replace("@example.com", "@ExAmPlE.CoM");
+
+    const response = await request("POST", "/api/auth/login", {
+      identifier: mixedEmail,
+      password: account.password,
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.data.user.user_id, primaryUserId);
+    assert.equal(response.data.user.email, account.email);
+    assert.ok(response.data.token);
+  });
+
+  await check("Login with whitespace around email -> 200", async () => {
+    const response = await request("POST", "/api/auth/login", {
+      identifier: `  ${account.email.toUpperCase()}  `,
+      password: account.password,
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.data.user.user_id, primaryUserId);
+    assert.equal(response.data.user.email, account.email);
+  });
+
+  await check("Incorrect username case remains invalid -> 401", async () => {
+    const response = await request("POST", "/api/auth/login", {
+      identifier: account.username.toUpperCase(),
+      password: account.password,
+    });
+
+    assert.equal(response.status, 401);
+    assert.equal(response.data.message, "Invalid credentials");
+    assert.equal(response.data.token, undefined);
+  });
+
+  await check("Identifier exceeds 255 characters -> 400", async () => {
+    const response = await request("POST", "/api/auth/login", {
+      identifier: "a".repeat(256),
+      password: account.password,
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.data.message, "Invalid identifier or password");
+    assert.equal(response.data.token, undefined);
+  });
+
+  await check("Password exceeds 72 ASCII bytes -> 400", async () => {
+    const password = "A".repeat(73);
+
+    assert.equal(Buffer.byteLength(password, "utf8"), 73);
+
+    const response = await request("POST", "/api/auth/login", {
+      identifier: account.username,
+      password,
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.data.message, "Invalid identifier or password");
+    assert.equal(response.data.token, undefined);
+  });
+
+  await check("Password exceeds 72 UTF-8 bytes -> 400", async () => {
+    const password = "é".repeat(37);
+
+    assert.equal(password.length, 37);
+    assert.equal(Buffer.byteLength(password, "utf8"), 74);
+
+    const response = await request("POST", "/api/auth/login", {
+      identifier: account.username,
+      password,
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(response.data.message, "Invalid identifier or password");
+    assert.equal(response.data.token, undefined);
+  });
+
+  let boundaryUserId;
+
+  await check(
+    "Valid 72-byte password supports registration and login",
+    async () => {
+      assert.equal(Buffer.byteLength(boundaryAccount.password, "utf8"), 72);
+
+      const registration = await request(
+        "POST",
+        "/api/auth/register",
+        boundaryAccount,
+      );
+
+      assert.equal(registration.status, 201);
+
+      boundaryUserId = registration.data.user.user_id;
+
+      assert.ok(Number.isSafeInteger(boundaryUserId));
+      assert.ok(boundaryUserId > 0);
+
+      const login = await request("POST", "/api/auth/login", {
+        identifier: boundaryAccount.username,
+        password: boundaryAccount.password,
+      });
+
+      assert.equal(login.status, 200);
+      assert.equal(login.data.user.user_id, boundaryUserId);
+      assert.ok(login.data.token);
+    },
+  );
+
+  await check(
+    "Appending to valid 72-byte password cannot bypass bcrypt limit",
+    async () => {
+      assert.ok(boundaryUserId);
+
+      const password = boundaryAccount.password + "X";
+
+      assert.equal(Buffer.byteLength(password, "utf8"), 73);
+
+      const result = await pool.query(
+        `SELECT password_hash
+       FROM users
+       WHERE user_id = $1`,
+        [boundaryUserId],
+      );
+
+      assert.equal(result.rowCount, 1);
+
+      const hash = result.rows[0].password_hash;
+
+      // Demonstrate bcrypt's silent truncation behavior.
+      assert.equal(await bcrypt.compare(boundaryAccount.password, hash), true);
+
+      assert.equal(await bcrypt.compare(password, hash), true);
+
+      // The REST API must reject the oversized password
+      // before bcrypt.compare() can authenticate it.
+      const response = await request("POST", "/api/auth/login", {
+        identifier: boundaryAccount.username,
+        password,
+      });
+
+      assert.equal(response.status, 400);
+      assert.equal(response.data.message, "Invalid identifier or password");
+      assert.equal(response.data.token, undefined);
+    },
+  );
 
   console.log("\n--- JWT Validation ---");
 
@@ -480,8 +645,18 @@ async function runTests() {
   });
 
   await check("Tampered JWT -> 401", async () => {
-    const alteredToken =
-      primaryToken.slice(0, -1) + (primaryToken.endsWith("A") ? "B" : "A");
+    const [header, payload, signature] = primaryToken.split(".");
+
+    const signatureBytes = Buffer.from(signature, "base64url");
+
+    // Flip one bit in the actual signature.
+    signatureBytes[0] ^= 0x01;
+
+    const alteredSignature = signatureBytes.toString("base64url");
+
+    const alteredToken = [header, payload, alteredSignature].join(".");
+
+    assert.notEqual(alteredToken, primaryToken);
 
     const response = await request(
       "GET",
@@ -550,7 +725,28 @@ async function runTests() {
     const response = await request("GET", "/api/auth/me", undefined, token);
 
     assert.equal(response.status, 401);
+    assert.equal(response.data.message, "Invalid token");
   });
+
+  const invalidUserIds = [
+    ["zero user ID", 0],
+    ["fractional user ID", 1.5],
+    ["user ID exceeds PostgreSQL INTEGER", 2147483648],
+    ["unsafe JavaScript integer", Number.MAX_SAFE_INTEGER + 1],
+  ];
+
+  for (const [name, userId] of invalidUserIds) {
+    await check(`JWT with ${name} -> 401`, async () => {
+      const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+        algorithm: "HS256",
+      });
+
+      const response = await request("GET", "/api/auth/me", undefined, token);
+
+      assert.equal(response.status, 401);
+      assert.equal(response.data.message, "Invalid token");
+    });
+  }
 
   await check("JWT with alg none -> 401", async () => {
     const token = [
@@ -572,10 +768,6 @@ async function runTests() {
 
     assert.equal(response.status, 401);
   });
-
-  // ------------------------------------------------
-  // 5. AUTHORIZED PROFILE ACCESS
-  // ------------------------------------------------
 
   console.log("\n--- Authorized Profile Access ---");
 
@@ -620,10 +812,6 @@ async function runTests() {
     assert.equal(response.data.user.password, undefined);
     assert.equal(response.data.user.password_hash, undefined);
   });
-
-  // ------------------------------------------------
-  // 6. DELETED USER AUTHORIZATION
-  // ------------------------------------------------
 
   console.log("\n--- Deleted User Authorization ---");
 
@@ -731,7 +919,13 @@ async function main() {
   );
   console.log("==================================");
 
-  if (executionError || cleanupError || failed > 0) {
+  if (
+    executionError ||
+    cleanupError ||
+    !countsRestored ||
+    failed > 0 ||
+    passed !== 62
+  ) {
     process.exitCode = 1;
   } else {
     console.log("\nALL AUTH TESTS PASSED");

@@ -79,10 +79,6 @@ async function main() {
     await client.query("BEGIN");
     transactionStarted = true;
 
-    // ==================================================
-    // PART 1: SELECT QUERY SMOKE TESTS
-    // ==================================================
-
     console.log("\n=== PART 1: SELECT QUERIES ===");
 
     const selectTests = [
@@ -111,10 +107,6 @@ async function main() {
 
       check(Array.isArray(result.rows), name);
     }
-
-    // ==================================================
-    // PART 2: USERS CRUD
-    // ==================================================
 
     console.log("\n=== PART 2: USERS CRUD ===");
 
@@ -188,10 +180,6 @@ async function main() {
       "users.updatePassword",
     );
 
-    // ==================================================
-    // PART 3: POSTS CRUD
-    // ==================================================
-
     console.log("\n=== PART 3: POSTS CRUD ===");
 
     const createdPost = await client.query(Q.posts.create, [
@@ -253,10 +241,6 @@ async function main() {
       "23514",
       "posts content CHECK constraint",
     );
-
-    // ==================================================
-    // PART 4: COMMENTS + NOTIFICATIONS
-    // ==================================================
 
     console.log("\n=== PART 4: COMMENTS ===");
 
@@ -350,10 +334,6 @@ async function main() {
 
     check(removedComment.rowCount === 1, "comments.remove (post owner)");
 
-    // ==================================================
-    // PART 5: LIKES
-    // ==================================================
-
     console.log("\n=== PART 5: LIKES ===");
 
     const firstLike = await client.query(Q.likes.like, [b, postId]);
@@ -396,10 +376,6 @@ async function main() {
       beforeSelfLike.rowCount === afterSelfLike.rowCount,
       "likes.like (no self-notification)",
     );
-
-    // ==================================================
-    // PART 6: FRIENDSHIPS
-    // ==================================================
 
     console.log("\n=== PART 6: FRIENDSHIPS ===");
 
@@ -509,10 +485,6 @@ async function main() {
 
     check(removedFriendship.rowCount === 1, "friendships.remove");
 
-    // ==================================================
-    // PART 7: NOTIFICATIONS CRUD
-    // ==================================================
-
     console.log("\n=== PART 7: NOTIFICATIONS ===");
 
     const notificationsA = await client.query(Q.notifications.list, [a, 20]);
@@ -550,10 +522,6 @@ async function main() {
     const afterClear = await client.query(Q.notifications.list, [a, 20]);
 
     check(afterClear.rowCount === 0, "notifications.clearRead");
-
-    // ==================================================
-    // PART 8: DELETE + CASCADE
-    // ==================================================
 
     console.log("\n=== PART 8: DELETE + CASCADE ===");
 
@@ -614,10 +582,6 @@ async function main() {
     const deletedPostDetails = await client.query(Q.posts.details, [postId, a]);
 
     check(deletedPostDetails.rowCount === 0, "posts.remove verification");
-
-    // ==================================================
-    // PART 9: FINAL VERIFICATION
-    // ==================================================
 
     console.log("\n=== PART 9: FINAL VERIFICATION ===");
 

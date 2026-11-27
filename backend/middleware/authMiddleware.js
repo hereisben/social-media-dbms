@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const pool = require("../db");
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const authorization = req.headers.authorization;
 
   if (!authorization?.startsWith("Bearer ")) {
@@ -11,27 +12,52 @@ function requireAuth(req, res, next) {
 
   const token = authorization.slice(7);
 
+  let payload;
+
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
-
-    if (
-      typeof payload.userId !== "number" ||
-      !Number.isSafeInteger(payload.userId)
-    ) {
-      return res.status(401).json({
-        message: "Invalid token",
-      });
-    }
-
-    req.user = { userId: payload.userId };
-    next();
   } catch (error) {
     return res.status(401).json({
       message: "Invalid or expired token",
     });
   }
+
+  if (
+    !payload ||
+    typeof payload.userId !== "number" ||
+    !Number.isSafeInteger(payload.userId) ||
+    payload.userId <= 0 ||
+    payload.userId > 2147483647
+  ) {
+    return res.status(401).json({
+      message: "Invalid token",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT user_id FROM users WHERE user_id = $1",
+      [payload.userId],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(401).json({
+        message: "Account no longer exists",
+      });
+    }
+  } catch (error) {
+    console.error("Authentication database error:", error);
+
+    return res.status(500).json({
+      message: "Authentication failed",
+    });
+  }
+
+  req.user = { userId: payload.userId };
+
+  next();
 }
 
 module.exports = requireAuth;
