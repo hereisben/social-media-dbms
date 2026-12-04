@@ -1,3 +1,4 @@
+import PostEngagement from "../components/posts/PostEngagement.jsx";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -142,10 +143,22 @@ export default function PostDetailsPage() {
             onDeleted={handleDeleted}
           />
 
-          <section className="post-card post-details-comments">
-            <h2>Comments</h2>
-            <p>Comment functionality coming soon.</p>
-          </section>
+          <PostEngagement
+            key={post.post_id}
+            post={post}
+            onChanged={updatedPost => {
+              setPost(previous =>
+                previous?.post_id === updatedPost.post_id
+                  ? {
+                      ...previous,
+                      like_count: updatedPost.like_count,
+                      comment_count: updatedPost.comment_count,
+                      liked_by_me: updatedPost.liked_by_me,
+                    }
+                  : previous
+              );
+            }}
+          />
         </>
       ) : null}
     </section>

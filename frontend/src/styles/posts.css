@@ -742,3 +742,61 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
+
+/* Comments and likes */
+
+.post-engagement-panel,
+.engagement-comments,
+.engagement-comment-form,
+.engagement-edit-form,
+.engagement-likers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.post-engagement-panel h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.engagement-actions,
+.engagement-comment-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.engagement-comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.engagement-comment-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.engagement-comment-header a,
+.engagement-likers a {
+  color: var(--color-primary-hover);
+  font-weight: var(--font-weight-medium);
+}
+
+.engagement-comment-form button {
+  align-self: flex-end;
+}
+
+.engagement-like[aria-pressed="true"] {
+  background: var(--color-error);
+}
+
+.engagement-refresh {
+  align-self: flex-start;
+}
