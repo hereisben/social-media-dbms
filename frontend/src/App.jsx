@@ -1,3 +1,5 @@
+import SettingsPage from "./pages/SettingsPage.jsx";
+import ReportsPage from "./pages/ReportsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
@@ -12,7 +14,6 @@ import PublicRoute from "./components/auth/PublicRoute.jsx";
 import HomeFeedPage from "./pages/HomeFeedPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
-import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 import "./App.css";
@@ -68,12 +69,12 @@ export default function App() {
 
           <Route
             path="/reports"
-            element={<PlaceholderPage title="Reports" />}
+            element={<ReportsPage />}
           />
 
           <Route
             path="/settings"
-            element={<PlaceholderPage title="Account Settings" />}
+            element={<SettingsPage />}
           />
         </Route>
       </Route>
