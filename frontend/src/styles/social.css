@@ -293,3 +293,128 @@
     padding: var(--space-2);
   }
 }
+
+/* Final responsive and accessibility polish */
+
+.app-main,
+.app-content,
+.feed-page,
+.feed-section,
+.feed-post-list,
+.post-card,
+.report-section,
+.settings-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.post-content,
+.social-bio,
+.social-result-info,
+.engagement-comment-content,
+.social-notification,
+.report-table td {
+  overflow-wrap: anywhere;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.report-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.report-table th,
+.report-table td {
+  text-align: left;
+}
+
+.settings-form input,
+.settings-form textarea {
+  box-sizing: border-box;
+}
+
+.social-search-tabs,
+.engagement-actions,
+.post-owner-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    padding: var(--space-4);
+  }
+
+  .feed-page-header h1 {
+    font-size: var(--font-size-2xl);
+    overflow-wrap: anywhere;
+  }
+
+  .post-card {
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .app-main {
+    padding: var(--space-3);
+  }
+
+  .post-card {
+    padding: var(--space-3);
+  }
+
+  .app-brand-name {
+    font-size: var(--font-size-sm);
+  }
+
+  .app-header-user {
+    display: none;
+  }
+
+  .social-profile-header {
+    gap: var(--space-3);
+  }
+
+  .social-stats div {
+    padding: var(--space-2);
+  }
+
+  .social-stats span {
+    font-size: var(--font-size-xs);
+  }
+
+  .social-search-tabs {
+    flex-wrap: wrap;
+  }
+
+  .social-result-info {
+    min-width: 100px;
+  }
+
+  .report-table {
+    min-width: 420px;
+  }
+
+  .post-footer {
+    flex-wrap: wrap;
+  }
+
+  .engagement-comment {
+    padding: var(--space-3);
+  }
+}

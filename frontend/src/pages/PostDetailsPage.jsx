@@ -136,7 +136,7 @@ export default function PostDetailsPage() {
       ) : post ? (
         <>
           <EditablePostCard
-            key={post.post_id}
+            key={`post-${post.post_id}`}
             post={post}
             currentUser={user}
             onUpdated={handleUpdated}
@@ -144,7 +144,7 @@ export default function PostDetailsPage() {
           />
 
           <PostEngagement
-            key={post.post_id}
+            key={`engagement-${post.post_id}`}
             post={post}
             onChanged={updatedPost => {
               setPost(previous =>
