@@ -1,3 +1,4 @@
+import NotificationCount from "./NotificationCount.jsx";
 import { Link } from "react-router-dom";
 
 import Icon from "../ui/Icon.jsx";
@@ -33,6 +34,7 @@ export default function Header() {
             title="Notifications"
           >
             <Icon name="bell" size={22} />
+            <NotificationCount />
           </Link>
 
           <Link

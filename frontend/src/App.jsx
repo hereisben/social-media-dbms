@@ -1,3 +1,5 @@
+import NotificationsPage from "./pages/NotificationsPage.jsx";
+import FriendsPage from "./pages/FriendsPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import UserProfilePage from "./pages/UserProfilePage.jsx";
 import PostDetailsPage from "./pages/PostDetailsPage.jsx";
@@ -56,12 +58,12 @@ export default function App() {
 
           <Route
             path="/friends"
-            element={<PlaceholderPage title="Friends" />}
+            element={<FriendsPage />}
           />
 
           <Route
             path="/notifications"
-            element={<PlaceholderPage title="Notifications" />}
+            element={<NotificationsPage />}
           />
 
           <Route

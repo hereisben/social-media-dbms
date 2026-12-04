@@ -126,3 +126,55 @@
     width: 100%;
   }
 }
+
+/* Friends and notifications */
+
+.social-wrap {
+  flex-wrap: wrap;
+}
+
+.friendship-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.social-notification {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.social-notification.unread {
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-surface-soft);
+}
+
+.social-notification strong {
+  overflow-wrap: anywhere;
+}
+
+.social-notification .post-date {
+  margin: 0;
+}
+
+.app-header-icon {
+  position: relative;
+}
+
+.notification-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-error);
+  color: white;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}

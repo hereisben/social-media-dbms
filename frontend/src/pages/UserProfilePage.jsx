@@ -1,3 +1,4 @@
+import FriendshipActions from "../components/friends/FriendshipActions.jsx";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -114,6 +115,12 @@ export default function UserProfilePage() {
         <p className="social-bio">
           {profile.bio || "No bio provided."}
         </p>
+
+        <FriendshipActions
+          key={profile.user_id}
+          userId={profile.user_id}
+          onChanged={() => setRetry(value => value + 1)}
+        />
 
         <div className="social-stats">
           <div>
