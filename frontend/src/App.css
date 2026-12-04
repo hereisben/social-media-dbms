@@ -1,0 +1,29 @@
+#root {
+  min-height: 100vh;
+}
+
+.placeholder-page,
+.not-found-page,
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.placeholder-page h1,
+.not-found-page h1 {
+  margin: 0 0 12px;
+}
+
+.placeholder-page p,
+.not-found-page p {
+  color: #6b7280;
+}
+
+.loading-screen {
+  color: #6b7280;
+}
