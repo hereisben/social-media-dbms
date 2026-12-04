@@ -1,0 +1,107 @@
+:root {
+  /* Brand colors */
+  --color-primary: #6366f1;
+  --color-primary-hover: #4f46e5;
+  --color-secondary: #8b5cf6;
+  --color-accent: #6d28d9;
+
+  /* Backgrounds and surfaces */
+  --color-background: #f5f5fa;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f8f7ff;
+  --color-border: #e2e0ef;
+
+  /* Typography colors */
+  --color-text: #17172b;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #77758f;
+
+  /* Semantic colors */
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-error: #b91c1c;
+  --color-error-soft: #fef2f2;
+  --color-warning: #a16207;
+  --color-warning-soft: #fefce8;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(
+    110deg,
+    #6366f1 0%,
+    #8b5cf6 100%
+  );
+
+  --gradient-auth: radial-gradient(
+    ellipse at top left,
+    #e0e7ff 0%,
+    transparent 60%
+  ),
+  radial-gradient(
+    ellipse at bottom right,
+    #c4b5fd 0%,
+    transparent 65%
+  ),
+  linear-gradient(
+    135deg,
+    #eef2ff 0%,
+    #ede9fe 50%,
+    #ddd6fe 100%
+  );
+
+  /* Typography */
+  --font-family: Inter, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 28px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:
+    0 2px 8px rgba(23, 23, 43, 0.04);
+
+  --shadow-md:
+    0 8px 24px rgba(23, 23, 43, 0.07);
+
+  --shadow-lg:
+    0 20px 60px rgba(99, 102, 241, 0.14);
+
+  --shadow-focus:
+    0 0 0 3px rgba(99, 102, 241, 0.16);
+
+  /* Layout */
+  --auth-card-width: 440px;
+  --content-max-width: 1200px;
+
+  /* Motion */
+  --transition-fast: 120ms ease;
+  --transition-normal: 180ms ease;
+  --transition-slow: 250ms ease;
+}
