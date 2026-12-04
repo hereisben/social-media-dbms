@@ -1,9 +1,11 @@
+import PostDetailsPage from "./pages/PostDetailsPage.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { Routes, Route } from "react-router-dom";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import PublicRoute from "./components/auth/PublicRoute.jsx";
 
+import HomeFeedPage from "./pages/HomeFeedPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
@@ -32,7 +34,7 @@ export default function App() {
         <Route element={<MainLayout />}>
           <Route
             path="/"
-            element={<PlaceholderPage title="Home Feed" />}
+            element={<HomeFeedPage />}
           />
 
           <Route
@@ -42,7 +44,7 @@ export default function App() {
 
           <Route
             path="/posts/:postId"
-            element={<PlaceholderPage title="Post Details" />}
+            element={<PostDetailsPage />}
           />
 
           <Route

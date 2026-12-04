@@ -1,0 +1,123 @@
+/* Reusable content feedback */
+
+.content-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+
+  min-width: 0;
+  min-height: 180px;
+  padding: var(--space-8) var(--space-6);
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-sm);
+
+  text-align: center;
+}
+
+.content-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  color: var(--color-accent);
+  background: #ede9fe;
+
+  border-radius: var(--radius-full);
+}
+
+.content-state-loading .content-state-icon {
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.content-state-error .content-state-icon {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+.content-state-title {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+
+  overflow-wrap: anywhere;
+}
+
+.content-state-description {
+  max-width: 440px;
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* Retry action */
+
+.content-state-retry {
+  min-height: 40px;
+
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-5);
+
+  color: #ffffff;
+  background: var(--color-primary-hover);
+
+  border: 0;
+  border-radius: var(--radius-md);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.content-state-retry:hover {
+  background: var(--color-accent);
+}
+
+.content-state-retry:active {
+  transform: translateY(1px);
+}
+
+/* Loading animation */
+
+.content-state-spinner {
+  animation: content-state-spin 0.8s linear infinite;
+}
+
+@keyframes content-state-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-state-spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .content-state {
+    padding: var(--space-6) var(--space-4);
+  }
+}
