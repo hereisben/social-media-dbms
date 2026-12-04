@@ -11,6 +11,13 @@ REST API.
 
 The frontend does not connect directly to PostgreSQL.
 
+## Live Application
+
+The frontend is deployed at https://socialdb.site.
+
+The deployed frontend communicates with the backend at
+https://api.socialdb.site/api.
+
 ## Technology Stack
 
 | Component          | Technology   |
@@ -22,6 +29,7 @@ The frontend does not connect directly to PostgreSQL.
 | HTTP requests      | Fetch API    |
 | Testing            | Vitest       |
 | Code quality       | ESLint       |
+| Hosting            | Vercel       |
 
 ## Application Routes
 
@@ -66,6 +74,7 @@ frontend/
 ├── .env.example
 ├── package.json
 ├── package-lock.json
+├── vercel.json
 └── vite.config.js
 ```
 
@@ -237,6 +246,44 @@ The backend must remain available at the configured API base URL.
 If the preview server uses a different origin, update the backend
 CORS configuration accordingly.
 
+## Vercel Deployment
+
+The frontend is deployed as a Vite application on Vercel.
+
+| Setting | Value |
+| ------- | ----- |
+| Project | socialdb |
+| Root directory | frontend |
+| Install command | npm ci |
+| Build command | npm run build |
+| Output directory | dist |
+
+Configure the production API base URL:
+
+```dotenv
+VITE_API_BASE_URL=https://api.socialdb.site/api
+```
+
+The variable is public configuration and is included in the
+frontend build. Changes require a new deployment.
+
+The vercel.json file provides a single-page application rewrite
+to index.html so that React Router handles direct navigation
+and page refresh.
+
+The backend CORS configuration must include the deployed
+frontend origin.
+
+Production frontend integration passed 10 smoke checks covering
+HTTPS, application loading, API connectivity, authentication
+protection, and route handling.
+
+A separate production API smoke test passed 16 functional
+and cleanup checks.
+
+See the [root README](../README.md) for the complete cloud
+architecture and deployment verification results.
+
 ## Current Limitations
 
 - Authentication tokens are stored in browser session storage.
@@ -250,4 +297,6 @@ CORS configuration accordingly.
   testing have not been performed.
 
 This frontend is intended for academic demonstration and local
-development.
+development. The hosted application depends on free-tier backend
+and database services, which may introduce availability and
+cold-start limitations.
