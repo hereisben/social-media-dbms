@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const { rateLimit } = require("express-rate-limit");
 require("dotenv").config();
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32) {
@@ -44,6 +45,22 @@ app.use(
 );
 
 app.use(express.json());
+
+// Basic authentication protection for public deployment.
+if (process.env.NODE_ENV === "production") {
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: {
+      message: "Too many authentication requests. Please try again later.",
+    },
+  });
+
+  app.post("/api/auth/login", authLimiter);
+  app.post("/api/auth/register", authLimiter);
+}
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
