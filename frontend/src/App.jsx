@@ -1,3 +1,5 @@
+import SearchPage from "./pages/SearchPage.jsx";
+import UserProfilePage from "./pages/UserProfilePage.jsx";
 import PostDetailsPage from "./pages/PostDetailsPage.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { Routes, Route } from "react-router-dom";
@@ -39,7 +41,7 @@ export default function App() {
 
           <Route
             path="/profile/:userId"
-            element={<PlaceholderPage title="User Profile" />}
+            element={<UserProfilePage />}
           />
 
           <Route
@@ -49,7 +51,7 @@ export default function App() {
 
           <Route
             path="/search"
-            element={<PlaceholderPage title="Search" />}
+            element={<SearchPage />}
           />
 
           <Route
