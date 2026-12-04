@@ -19,7 +19,10 @@ database-driven application development.
 The backend uses Node.js, Express, and PostgreSQL. SQL statements
 are executed directly through the PostgreSQL driver without an ORM.
 
-The React frontend is planned as the next development milestone.
+The frontend uses React, React Router, and Vite. It communicates
+with the backend through REST API requests and provides interfaces
+for authentication, user profiles, posts, comments, likes,
+friendships, notifications, reports, and account management.
 
 ## Features
 
@@ -44,7 +47,10 @@ The React frontend is planned as the next development milestone.
 | Password hashing | bcryptjs         |
 | Configuration    | dotenv           |
 | Development      | nodemon          |
-| Frontend         | React (planned)  |
+| Frontend         | React            |
+| Routing          | React Router     |
+| Build tool       | Vite             |
+| Frontend testing | Vitest           |
 | Version control  | Git, GitHub      |
 
 ## Repository Structure
@@ -65,6 +71,21 @@ social-media-dbms/
 │   ├── package.json
 │   ├── package-lock.json
 │   └── server.js
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── styles/
+│   │   └── utils/
+│   ├── tests/
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── README.md
 ├── docs/
 │   └── API.md
 ├── sql/
@@ -370,6 +391,60 @@ database time.
 The database diagnostic endpoint is disabled when
 `NODE_ENV=production`.
 
+### 7. Install Frontend Dependencies
+
+Open a separate terminal from the repository root.
+
+```bash
+cd frontend
+npm ci
+```
+
+### 8. Configure the Frontend
+
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+If the file already exists, keep its current configuration.
+
+The frontend environment file contains:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+Update this value if the backend uses a different hostname or port.
+
+The frontend environment file must not contain database credentials
+or JWT secrets.
+
+### 9. Start the Frontend
+
+Keep the backend server running and execute the following command
+from the frontend directory:
+
+```bash
+npm run dev -- --host localhost --port 5173 --strictPort
+```
+
+Open the application in a web browser:
+
+```text
+http://localhost:5173
+```
+
+The frontend requires a running backend and a configured
+PostgreSQL database.
+
+The frontend origin must be included in the backend CORS
+configuration.
+
+See [Frontend Documentation](frontend/README.md) for additional
+development and testing instructions.
+
 ## Demo Accounts
 
 The seed data includes sample users, posts, comments, likes,
@@ -378,8 +453,14 @@ friendships, and notifications.
 Seeded users contain placeholder password hashes and cannot
 authenticate.
 
-Create new accounts through the registration API to demonstrate
-authenticated functionality.
+Create new accounts through the registration page or registration
+API to demonstrate authenticated functionality.
+
+The registration page is available at:
+
+```text
+http://localhost:5173/register
+```
 
 Use the application database for manual demonstrations rather than
 the automated test database.
@@ -448,6 +529,24 @@ curl "http://localhost:5000/api/posts?limit=20&offset=0" \
 ```
 
 The home feed includes posts from all users, including seeded accounts.
+
+### Browser Demonstration
+
+Use two registered accounts to demonstrate the application.
+
+1. Register or log in to the first account.
+2. View the home feed and create a post.
+3. Edit the post and open its details page.
+4. Log in to the second account.
+5. Search for the first account or its post.
+6. Like the post and create a comment.
+7. Send a friend request to the first account.
+8. Log in to the first account and accept the request.
+9. View and manage notifications.
+10. Open the community reports and account settings pages.
+
+The frontend communicates with the same REST endpoints documented
+in the API reference.
 
 ## REST API Documentation
 
@@ -597,6 +696,48 @@ After testing:
 2. Change `DB_NAME` back to `social_media_db` in `.env`.
 3. Restart the backend.
 
+## Frontend Testing
+
+The frontend includes seven automated test files using Vitest.
+
+Run the following commands from the frontend directory:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The production build is generated in the frontend/dist directory.
+
+| Test file                    | Verified tests |
+| ---------------------------- | -------------: |
+| authRedirect.test.js         |             28 |
+| sessionValidation.test.js    |             36 |
+| client.test.js               |             34 |
+| registerValidation.test.js   |             40 |
+| api.test.js                  |             51 |
+| postUtils.test.js            |             46 |
+| feedUtils.test.js            |             62 |
+| Total                        |            297 |
+
+The final frontend regression passed all 297 automated tests.
+ESLint and the production build also completed successfully.
+
+Browser integration checks were performed against the backend
+and PostgreSQL test database.
+
+The checks covered authentication, post management, user profiles,
+search, comments, likes, friendships, notifications, reports,
+account settings, and account deletion.
+
+Temporary test accounts and records were removed after testing.
+Final SQL verification confirmed that the original test database
+record counts were restored.
+
+The backend and frontend automated test results are reported
+separately from browser integration checks.
+
 ## Security and Data Integrity
 
 - Passwords are hashed using bcrypt with cost factor 12.
@@ -609,6 +750,9 @@ After testing:
 - Browser origins are restricted through CORS configuration.
 - Database diagnostics are disabled in production mode.
 - Credentials and secrets are excluded from version control.
+- Authentication tokens are stored in browser session storage.
+- Protected frontend routes require an authenticated session.
+- Frontend validation supplements server-side validation.
 
 ## Current Development Status
 
@@ -627,13 +771,18 @@ After testing:
 | Report API                  | Implemented |
 | Backend automated testing   | Passed      |
 | API documentation           | Completed   |
-| React frontend              | Planned     |
-| End-to-end frontend testing | Pending     |
+| React frontend              | Implemented |
+| Frontend API integration    | Implemented |
+| Frontend automated testing  | Passed      |
+| Browser integration checks  | Completed   |
+| Responsive layout           | Implemented |
+| Frontend documentation      | Completed   |
 
 ## Current Limitations
 
 - Seeded accounts cannot authenticate until valid credentials are
-  established. Demo accounts can be registered through the API.
+  established. Demo accounts can be registered through the frontend
+  or API.
 - Password changes do not immediately revoke previously issued JWTs.
 - Some collection endpoints do not support pagination.
 - Notifications contain descriptive messages but do not include
@@ -643,6 +792,11 @@ After testing:
 - Login and registration rate limiting has not been implemented.
 - Large-scale performance and concurrent request behavior have
   not been comprehensively tested.
+- Notification counts are refreshed periodically rather than
+  through a real-time connection.
+- Like and comment management is available on the post details page.
+- Some secondary frontend error and authorization cases have not
+  been independently tested.
 
 This project is intended for academic demonstration and local
 development. Additional security and operational controls would be
