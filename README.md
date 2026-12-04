@@ -24,6 +24,20 @@ with the backend through REST API requests and provides interfaces
 for authentication, user profiles, posts, comments, likes,
 friendships, notifications, reports, and account management.
 
+## Live Application
+
+| Component | URL                       |
+| --------- | ------------------------- |
+| Frontend  | https://socialdb.site     |
+| Backend   | https://api.socialdb.site |
+
+The www subdomain permanently redirects to the primary frontend
+domain.
+
+The deployed application uses a separate cloud PostgreSQL database.
+Create an account through the registration page to access
+authenticated functionality.
+
 ## Features
 
 - Account registration and authentication
@@ -38,20 +52,25 @@ friendships, notifications, reports, and account management.
 
 ## Technology Stack
 
-| Component        | Technology       |
-| ---------------- | ---------------- |
-| Database         | PostgreSQL       |
-| Backend          | Node.js, Express |
-| Database driver  | pg               |
-| Authentication   | JSON Web Tokens  |
-| Password hashing | bcryptjs         |
-| Configuration    | dotenv           |
-| Development      | nodemon          |
-| Frontend         | React            |
-| Routing          | React Router     |
-| Build tool       | Vite             |
-| Frontend testing | Vitest           |
-| Version control  | Git, GitHub      |
+| Component        | Technology         |
+| ---------------- | ------------------ |
+| Database         | PostgreSQL         |
+| Backend          | Node.js, Express   |
+| Database driver  | pg                 |
+| Authentication   | JSON Web Tokens    |
+| Password hashing | bcryptjs           |
+| Configuration    | dotenv             |
+| Development      | nodemon            |
+| Frontend         | React              |
+| Routing          | React Router       |
+| Build tool       | Vite               |
+| Frontend testing | Vitest             |
+| Version control  | Git, GitHub        |
+| Rate limiting    | express-rate-limit |
+| Database hosting | Aiven              |
+| Backend hosting  | Render             |
+| Frontend hosting | Vercel             |
+| Domain and DNS   | Namecheap          |
 
 ## Repository Structure
 
@@ -85,6 +104,7 @@ social-media-dbms/
 │   ├── .env.example
 │   ├── package.json
 │   ├── package-lock.json
+│   ├── vercel.json
 │   └── README.md
 ├── docs/
 │   └── API.md
@@ -305,6 +325,8 @@ DB_PORT=5432
 DB_NAME=social_media_db
 DB_USER=social_media_app
 DB_PASSWORD=your_database_password
+DB_SSL=false
+DB_SSL_CA_PATH=
 
 JWT_SECRET=your_generated_secret
 
@@ -328,18 +350,20 @@ Copy the generated value into `JWT_SECRET`.
 The database port must match the local PostgreSQL configuration.
 Port 5432 is the standard default, but other ports may be used.
 
-| Variable           | Description                                |
-| ------------------ | ------------------------------------------ |
-| NODE_ENV           | Runtime environment                        |
-| PORT               | Express server port                        |
-| DB_HOST            | PostgreSQL hostname                        |
-| DB_PORT            | PostgreSQL port                            |
-| DB_NAME            | Database name                              |
-| DB_USER            | PostgreSQL application role                |
-| DB_PASSWORD        | PostgreSQL role password                   |
-| JWT_SECRET         | Secret used to sign and verify JWTs        |
-| CORS_ORIGIN        | Comma-separated permitted browser origins  |
-| AUTH_TEST_BASE_URL | Backend URL used by HTTP integration tests |
+| Variable           | Description                                 |
+| ------------------ | ------------------------------------------- |
+| NODE_ENV           | Runtime environment                         |
+| PORT               | Express server port                         |
+| DB_HOST            | PostgreSQL hostname                         |
+| DB_PORT            | PostgreSQL port                             |
+| DB_NAME            | Database name                               |
+| DB_USER            | PostgreSQL application role                 |
+| DB_PASSWORD        | PostgreSQL role password                    |
+| DB_SSL             | Enable PostgreSQL SSL connections           |
+| DB_SSL_CA_PATH     | Path to the trusted database CA certificate |
+| JWT_SECRET         | Secret used to sign and verify JWTs         |
+| CORS_ORIGIN        | Comma-separated permitted browser origins   |
+| AUTH_TEST_BASE_URL | Backend URL used by HTTP integration tests  |
 
 The `.env` file is excluded from Git.
 
@@ -444,6 +468,159 @@ configuration.
 
 See [Frontend Documentation](frontend/README.md) for additional
 development and testing instructions.
+
+## Cloud Deployment
+
+The application is deployed using three separate cloud services.
+
+```text
+Browser
+    |
+    | HTTPS
+    v
+Vercel (React frontend)
+    |
+    | HTTPS REST API
+    v
+Render (Node.js and Express)
+    |
+    | PostgreSQL over SSL/TLS
+    v
+Aiven (PostgreSQL)
+```
+
+### Database Hosting
+
+The cloud database uses PostgreSQL hosted on Aiven.
+
+| Setting                      | Value               |
+| ---------------------------- | ------------------- |
+| Service                      | socialdb-postgresql |
+| Database                     | social_media_db     |
+| Application role             | social_media_app    |
+| PostgreSQL version           | 18                  |
+| Connection pool maximum      | 5                   |
+| SSL certificate verification | Enabled             |
+
+The schema and seed scripts are executed against a new database
+using an administrative account.
+
+The application role receives connection, schema usage, table
+CRUD, and sequence permissions without administrative privileges.
+
+The backend verifies the database certificate using the Aiven
+CA certificate. Production database connections require SSL.
+
+Do not execute schema initialization or automated integration
+tests against the deployed application database.
+
+### Backend Hosting
+
+The Express backend is hosted on Render.
+
+| Setting           | Value             |
+| ----------------- | ----------------- |
+| Service           | socialdb-api      |
+| Runtime           | Node.js 22.x      |
+| Root directory    | backend           |
+| Build command     | npm ci --omit=dev |
+| Start command     | npm start         |
+| Health check path | /                 |
+| Instance type     | Free              |
+
+The backend requires the following production environment variables:
+
+```dotenv
+NODE_ENV=production
+NODE_VERSION=22.x
+DB_HOST=your_cloud_database_host
+DB_PORT=your_cloud_database_port
+DB_NAME=social_media_db
+DB_USER=social_media_app
+DB_PASSWORD=your_database_password
+DB_SSL=true
+DB_SSL_CA_PATH=/etc/secrets/ca.pem
+JWT_SECRET=your_generated_secret
+CORS_ORIGIN=https://socialdb.site,https://www.socialdb.site,https://socialdb.vercel.app
+```
+
+The hosting platform provides the server port.
+
+The database CA certificate is configured through Render Secret
+Files using the filename ca.pem.
+
+Database credentials and JWT secrets must be configured through
+the hosting platform and must not be committed to the repository.
+
+### Frontend Hosting
+
+The React frontend is hosted on Vercel.
+
+| Setting          | Value         |
+| ---------------- | ------------- |
+| Project          | socialdb      |
+| Framework        | Vite          |
+| Root directory   | frontend      |
+| Install command  | npm ci        |
+| Build command    | npm run build |
+| Output directory | dist          |
+| Plan             | Hobby         |
+
+The production frontend environment variable is:
+
+```dotenv
+VITE_API_BASE_URL=https://api.socialdb.site/api
+```
+
+The API base URL is public configuration. Database credentials
+and JWT secrets must not be included in frontend variables.
+
+The frontend must be rebuilt after changing its environment
+configuration.
+
+The vercel.json configuration supports direct navigation and
+page refresh for React Router routes.
+
+### Domain Configuration
+
+The custom domain is registered through Namecheap.
+
+| Domain            | Destination                         |
+| ----------------- | ----------------------------------- |
+| socialdb.site     | Vercel frontend                     |
+| www.socialdb.site | Permanent redirect to socialdb.site |
+| api.socialdb.site | Render backend                      |
+
+HTTPS certificates are managed by the hosting providers.
+
+DNS records must match the values assigned by Vercel and Render.
+
+### Deployment Verification
+
+Production deployment was verified on December 4, 2026.
+
+| Verification                  | Passed checks |
+| ----------------------------- | ------------: |
+| Cloud database connection     |         10/10 |
+| Render backend smoke test     |           7/7 |
+| Frontend integration          |         10/10 |
+| Production CRUD smoke test    |         16/16 |
+| Database cleanup verification |           7/7 |
+| Total                         |         50/50 |
+
+The production checks covered HTTPS, CORS, authentication,
+database access, SPA routing, post creation, comments, likes,
+friendships, notifications, reporting, and account deletion.
+
+Two temporary accounts were created and removed during the
+production CRUD smoke test.
+
+Final SQL verification confirmed that the six table counts
+matched the original 244 seed records and that neither temporary
+account remained.
+
+These checks are separate from the local backend and frontend
+automated test suites.
 
 ## Demo Accounts
 
@@ -710,16 +887,16 @@ npm run build
 
 The production build is generated in the frontend/dist directory.
 
-| Test file                    | Verified tests |
-| ---------------------------- | -------------: |
-| authRedirect.test.js         |             28 |
-| sessionValidation.test.js    |             36 |
-| client.test.js               |             34 |
-| registerValidation.test.js   |             40 |
-| api.test.js                  |             51 |
-| postUtils.test.js            |             46 |
-| feedUtils.test.js            |             62 |
-| Total                        |            297 |
+| Test file                  | Verified tests |
+| -------------------------- | -------------: |
+| authRedirect.test.js       |             28 |
+| sessionValidation.test.js  |             36 |
+| client.test.js             |             34 |
+| registerValidation.test.js |             40 |
+| api.test.js                |             51 |
+| postUtils.test.js          |             46 |
+| feedUtils.test.js          |             62 |
+| Total                      |            297 |
 
 The final frontend regression passed all 297 automated tests.
 ESLint and the production build also completed successfully.
@@ -749,6 +926,10 @@ separately from browser integration checks.
 - Foreign key cascade rules remove dependent records.
 - Browser origins are restricted through CORS configuration.
 - Database diagnostics are disabled in production mode.
+- Production database connections require SSL certificate verification.
+- The cloud application role uses restricted database permissions.
+- Production login and registration requests use basic rate limiting.
+- Custom frontend and backend domains use HTTPS.
 - Credentials and secrets are excluded from version control.
 - Authentication tokens are stored in browser session storage.
 - Protected frontend routes require an authenticated session.
@@ -777,6 +958,11 @@ separately from browser integration checks.
 | Browser integration checks  | Completed   |
 | Responsive layout           | Implemented |
 | Frontend documentation      | Completed   |
+| Cloud PostgreSQL deployment | Completed   |
+| Render backend deployment   | Completed   |
+| Vercel frontend deployment  | Completed   |
+| Custom domains and HTTPS    | Completed   |
+| Production smoke testing    | Passed      |
 
 ## Current Limitations
 
@@ -789,7 +975,16 @@ separately from browser integration checks.
   direct references to their source resources.
 - The authenticated profile endpoint does not return the email
   address.
-- Login and registration rate limiting has not been implemented.
+- Production authentication rate limiting uses in-memory counters
+  with a limit of 100 requests per 15 minutes. Counters reset on
+  server restart. Per-client IP handling behind the hosting proxy
+  and rate-limit exhaustion have not been independently verified.
+- Free backend hosting may introduce cold-start delays after
+  periods of inactivity.
+- Cloud services are subject to free-tier resource limits.
+- Two moderate vulnerabilities were reported in development-only
+  dependencies. The production backend dependency audit reported
+  zero known vulnerabilities at deployment time.
 - Large-scale performance and concurrent request behavior have
   not been comprehensively tested.
 - Notification counts are refreshed periodically rather than
@@ -799,5 +994,7 @@ separately from browser integration checks.
   been independently tested.
 
 This project is intended for academic demonstration and local
-development. Additional security and operational controls would be
-required for a public production deployment.
+development. The public deployment provides access to the
+demonstration application and is not intended as a commercial
+production service. Additional security, monitoring, availability,
+and operational controls would be required for production use.
