@@ -21,6 +21,7 @@ export default function HomeFeedPage() {
     refresh,
     loadMore,
     replacePost,
+    updateEngagement,
   } = useFeed();
 
   return (
@@ -92,6 +93,8 @@ export default function HomeFeedPage() {
                   currentUser={user}
                   onUpdated={replacePost}
                   onDeleted={refresh}
+                  inlineEngagement
+                  onEngagementChanged={updateEngagement}
                 />
               ))}
             </div>

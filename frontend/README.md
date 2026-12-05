@@ -289,7 +289,10 @@ architecture and deployment verification results.
 - Authentication tokens are stored in browser session storage.
 - Notification counts use periodic requests rather than WebSocket
   connections.
-- Comment and like management is available on the post details page.
+- The home feed supports inline likes and expandable comments
+  with direct comment submission.
+- Comment editing, deletion, and liker lists are available
+  on the post details page.
 - The current account email is not returned by the authenticated
   profile endpoint.
 - Some collection endpoints do not support pagination.

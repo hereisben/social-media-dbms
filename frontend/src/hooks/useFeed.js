@@ -240,6 +240,32 @@ export function useFeed() {
     );
   }, []);
 
+  const updateEngagement = useCallback(updatedPost => {
+    if (
+      !Number.isInteger(updatedPost?.post_id) ||
+      !Number.isInteger(updatedPost.like_count) ||
+      updatedPost.like_count < 0 ||
+      !Number.isInteger(updatedPost.comment_count) ||
+      updatedPost.comment_count < 0 ||
+      typeof updatedPost.liked_by_me !== "boolean"
+    ) {
+      return;
+    }
+
+    setPosts(previous =>
+      previous.map(post =>
+        post.post_id === updatedPost.post_id
+          ? {
+              ...post,
+              like_count: updatedPost.like_count,
+              comment_count: updatedPost.comment_count,
+              liked_by_me: updatedPost.liked_by_me,
+            }
+          : post
+      )
+    );
+  }, []);
+
   return {
     posts,
     loading,
@@ -250,5 +276,6 @@ export function useFeed() {
     refresh,
     loadMore,
     replacePost,
+    updateEngagement,
   };
 }
