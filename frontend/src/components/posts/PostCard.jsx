@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import Avatar from "../ui/Avatar.jsx";
 import Icon from "../ui/Icon.jsx";
+import InlinePostEngagement from "./InlinePostEngagement.jsx";
 
 import {
   isPostOwner,
@@ -18,6 +19,8 @@ export default function PostCard({
   onDelete,
   busy = false,
   showDetailsLink = true,
+  inlineEngagement = false,
+  onEngagementChanged,
 }) {
   const owned = isPostOwner(post, currentUser);
 
@@ -100,6 +103,14 @@ export default function PostCard({
         {post.content}
       </div>
 
+      {inlineEngagement ? (
+        <InlinePostEngagement
+          key={post.post_id}
+          post={post}
+          onChanged={onEngagementChanged}
+          showDetailsLink={showDetailsLink}
+        />
+      ) : (
       <footer className="post-footer">
         <div
           className="post-engagement"
@@ -142,6 +153,7 @@ export default function PostCard({
           </Link>
         )}
       </footer>
+      )}
     </article>
   );
 }

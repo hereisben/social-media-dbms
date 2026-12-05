@@ -989,7 +989,9 @@ separately from browser integration checks.
   not been comprehensively tested.
 - Notification counts are refreshed periodically rather than
   through a real-time connection.
-- Like and comment management is available on the post details page.
+- The home feed supports inline likes and comment creation.
+  Comment editing, deletion, and liker lists remain available
+  on the post details page.
 - Some secondary frontend error and authorization cases have not
   been independently tested.
 

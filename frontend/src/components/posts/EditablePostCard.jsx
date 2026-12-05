@@ -18,6 +18,8 @@ export default function EditablePostCard({
   currentUser,
   onUpdated,
   onDeleted,
+  inlineEngagement = false,
+  onEngagementChanged,
 }) {
   const { logout } = useAuth();
 
@@ -281,6 +283,8 @@ export default function EditablePostCard({
             : undefined
         }
         busy={saving || deleting}
+        inlineEngagement={inlineEngagement}
+        onEngagementChanged={onEngagementChanged}
       />
 
       {confirmingDelete && owned && (
