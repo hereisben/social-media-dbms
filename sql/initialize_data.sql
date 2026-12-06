@@ -1,5 +1,5 @@
 -- Seed data for the Social Media Platform database (PostgreSQL)
--- Run after create_create_create_schema.sql. Every table gets at least 15 rows.
+-- Run after create_schema.sql. Every table gets at least 15 rows.
 -- password_hash values are placeholders, not real bcrypt hashes.
 
 BEGIN;
