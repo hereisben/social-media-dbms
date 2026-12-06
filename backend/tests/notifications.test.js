@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const pool = require("../db");
 
-const BASE_URL = process.env.AUTH_TEST_BASE_URL || "http://localhost:5000";
+const BASE_URL = process.env.AUTH_TEST_BASE_URL || `http://localhost:${process.env.PORT || 5000}`;
 
 const TEST_DB = "social_media_test";
 const suffix = crypto.randomBytes(6).toString("hex");

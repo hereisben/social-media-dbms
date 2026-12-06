@@ -7,7 +7,7 @@ const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const pool = require("../db");
 
-const BASE_URL = process.env.AUTH_TEST_BASE_URL || "http://localhost:5000";
+const BASE_URL = process.env.AUTH_TEST_BASE_URL || `http://localhost:${process.env.PORT || 5000}`;
 
 const TEST_DB = "social_media_test";
 
