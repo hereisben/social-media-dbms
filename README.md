@@ -109,8 +109,8 @@ social-media-dbms/
 ├── docs/
 │   └── API.md
 ├── sql/
-│   ├── schema.sql
-│   └── seed.sql
+│   ├── create_schema.sql
+│   └── initialize_data.sql
 ├── .gitignore
 └── README.md
 ```
@@ -129,7 +129,7 @@ The relational database contains six tables.
 | notifications | User-specific activity notifications        |
 
 Primary keys, foreign keys, unique constraints, check constraints,
-and indexes are defined in `sql/schema.sql`.
+and indexes are defined in `sql/create_schema.sql`.
 
 The database enforces the following rules:
 
@@ -213,8 +213,8 @@ The application role does not require PostgreSQL superuser privileges.
 
 The following SQL files are included:
 
-- `sql/schema.sql`
-- `sql/seed.sql`
+- `sql/create_schema.sql`
+- `sql/initialize_data.sql`
 
 Run the schema file first, followed by the seed file.
 
@@ -230,8 +230,8 @@ schema. It uses fixed references to seeded record IDs.
 
 1. Connect to `social_media_db` as `social_media_app`.
 2. Open the Query Tool.
-3. Open and execute `sql/schema.sql`.
-4. Open and execute `sql/seed.sql`.
+3. Open and execute `sql/create_schema.sql`.
+4. Open and execute `sql/initialize_data.sql`.
 5. Repeat these steps for `social_media_test`.
 
 Make sure the application role owns the database objects or has
@@ -244,17 +244,17 @@ Run these commands from the repository root if `psql` is available.
 Initialize the application database:
 
 ```bash
-psql -h localhost -p 5432 -U social_media_app -d social_media_db -v ON_ERROR_STOP=1 -f sql/schema.sql
+psql -h localhost -p 5432 -U social_media_app -d social_media_db -v ON_ERROR_STOP=1 -f sql/create_schema.sql
 
-psql -h localhost -p 5432 -U social_media_app -d social_media_db -v ON_ERROR_STOP=1 -f sql/seed.sql
+psql -h localhost -p 5432 -U social_media_app -d social_media_db -v ON_ERROR_STOP=1 -f sql/initialize_data.sql
 ```
 
 Initialize the test database:
 
 ```bash
-psql -h localhost -p 5432 -U social_media_app -d social_media_test -v ON_ERROR_STOP=1 -f sql/schema.sql
+psql -h localhost -p 5432 -U social_media_app -d social_media_test -v ON_ERROR_STOP=1 -f sql/create_schema.sql
 
-psql -h localhost -p 5432 -U social_media_app -d social_media_test -v ON_ERROR_STOP=1 -f sql/seed.sql
+psql -h localhost -p 5432 -U social_media_app -d social_media_test -v ON_ERROR_STOP=1 -f sql/initialize_data.sql
 ```
 
 Replace port 5432 if PostgreSQL uses a different port on your machine.
