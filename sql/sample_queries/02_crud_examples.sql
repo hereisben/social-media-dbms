@@ -1,5 +1,6 @@
--- Sample CRUD queries. Everything runs in one transaction that ends in ROLLBACK,
--- so the database is left unchanged. Run the whole file at once.
+-- Sample CRUD queries. Run only against a local social_media_test database.
+-- ROLLBACK restores record changes, but generated ID sequences may advance.
+-- Run the whole file at once.
 
 BEGIN;
 

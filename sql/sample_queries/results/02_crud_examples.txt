@@ -1,14 +1,15 @@
--- Sample CRUD queries. Everything runs in one transaction that ends in ROLLBACK,
--- so the database is left unchanged. Run the whole file at once.
+-- Sample CRUD queries. Run only against a local social_media_test database.
+-- ROLLBACK restores record changes, but generated ID sequences may advance.
+-- Run the whole file at once.
 BEGIN;
 BEGIN
 -- CREATE: add a user, then a post by that user
 INSERT INTO users (username, email, password_hash, bio)
 VALUES ('demo_user', 'demo.user@example.com', 'demo_hash_demo_user', 'Created by the sample query.')
 RETURNING user_id, username, created_at;
- user_id | username  |         created_at         
+ user_id | username  |         created_at
 ---------+-----------+----------------------------
-      30 | demo_user | 2026-12-05 23:11:22.917534
+     322 | demo_user | 2026-12-07 02:16:30.218184
 (1 row)
 
 INSERT 0 1
@@ -17,9 +18,9 @@ SELECT user_id, 'Hello from the sample query!'
 FROM users
 WHERE username = 'demo_user'
 RETURNING post_id, user_id, content;
- post_id | user_id |           content            
+ post_id | user_id |           content
 ---------+---------+------------------------------
-      32 |      30 | Hello from the sample query!
+     174 |     322 | Hello from the sample query!
 (1 row)
 
 INSERT 0 1
@@ -28,9 +29,9 @@ SELECT p.post_id, u.username, p.content, p.created_at
 FROM posts p
 JOIN users u ON u.user_id = p.user_id
 WHERE u.username = 'demo_user';
- post_id | username  |           content            |         created_at         
+ post_id | username  |           content            |         created_at
 ---------+-----------+------------------------------+----------------------------
-      32 | demo_user | Hello from the sample query! | 2026-12-05 23:11:22.917534
+     174 | demo_user | Hello from the sample query! | 2026-12-07 02:16:30.218184
 (1 row)
 
 -- UPDATE: edit the post
@@ -38,9 +39,9 @@ UPDATE posts
 SET content = 'Edited by the sample query.'
 WHERE user_id = (SELECT user_id FROM users WHERE username = 'demo_user')
 RETURNING post_id, content;
- post_id |           content           
+ post_id |           content
 ---------+-----------------------------
-      32 | Edited by the sample query.
+     174 | Edited by the sample query.
 (1 row)
 
 UPDATE 1
@@ -48,16 +49,16 @@ UPDATE 1
 DELETE FROM users
 WHERE username = 'demo_user'
 RETURNING user_id, username;
- user_id | username  
+ user_id | username
 ---------+-----------
-      30 | demo_user
+     322 | demo_user
 (1 row)
 
 DELETE 1
 SELECT COUNT(*) AS demo_posts_left
 FROM posts
 WHERE content = 'Edited by the sample query.';
- demo_posts_left 
+ demo_posts_left
 -----------------
                0
 (1 row)

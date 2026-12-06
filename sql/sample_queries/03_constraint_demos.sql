@@ -1,5 +1,6 @@
--- Constraint demos. Each INSERT is SUPPOSED to fail: the error proves the database
--- blocks bad data, so nothing is saved. Run them one at a time.
+-- Constraint demonstrations. Run only against a local, seeded social_media_test database.
+-- Each INSERT is expected to fail, demonstrating database integrity constraints.
+-- Run the statements individually; failed inserts may still advance ID sequences.
 
 -- Blank post: rejected by CHECK
 INSERT INTO posts (user_id, content) VALUES (1, '   ');
