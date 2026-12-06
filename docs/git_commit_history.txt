@@ -1,3 +1,5 @@
+8cfc60b | 2026-12-05 | Khai-Nguyen | Rename SQL scripts and add db:setup commands
+7338f64 | 2026-12-05 | Khai-Nguyen | Add git commit history
 6c9ea75 | 2026-12-05 | Khai-Nguyen | Rename SQL scripts to create_schema.sql and initialize_data.sql
 498b1d6 | 2026-12-04 | Ben Nguyen | Merge pull request #9 from hereisben/feat/inline-post-engagement
 018bc79 | 2026-12-04 | Ben Nguyen | feat(frontend): add inline post engagement to home feed
