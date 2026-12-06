@@ -1,0 +1,32 @@
+BEGIN;
+BEGIN
+-- Constraint demonstrations. Run only against a local, seeded social_media_test database.
+-- Each INSERT is expected to fail, demonstrating database integrity constraints.
+-- Run the statements individually; failed inserts may still advance ID sequences.
+-- Blank post: rejected by CHECK
+INSERT INTO posts (user_id, content) VALUES (1, '   ');
+psql:sql/sample_queries/03_constraint_demos.sql:6: ERROR:  new row for relation "posts" violates check constraint "posts_content_check"
+DETAIL:  Failing row contains (175, 1,    , 2026-12-07 02:16:35.356481).
+-- Friending yourself: rejected by CHECK
+INSERT INTO friendships (requester_id, receiver_id) VALUES (3, 3);
+psql:sql/sample_queries/03_constraint_demos.sql:9: ERROR:  new row for relation "friendships" violates check constraint "friendships_check"
+DETAIL:  Failing row contains (3, 3, pending, 2026-12-07 02:16:35.356481).
+-- Reverse duplicate (12 -> 7 already exists): rejected by the unique pair index
+INSERT INTO friendships (requester_id, receiver_id) VALUES (7, 12);
+psql:sql/sample_queries/03_constraint_demos.sql:12: ERROR:  duplicate key value violates unique constraint "friendships_one_per_pair"
+DETAIL:  Key (LEAST(requester_id, receiver_id), GREATEST(requester_id, receiver_id))=(7, 12) already exists.
+-- Invalid status: rejected by CHECK
+INSERT INTO friendships (requester_id, receiver_id, status) VALUES (1, 20, 'blocked');
+psql:sql/sample_queries/03_constraint_demos.sql:15: ERROR:  new row for relation "friendships" violates check constraint "friendships_status_check"
+DETAIL:  Failing row contains (1, 20, blocked, 2026-12-07 02:16:35.356481).
+-- Post by a user who does not exist: rejected by FOREIGN KEY
+INSERT INTO posts (user_id, content) VALUES (9999, 'Hello');
+psql:sql/sample_queries/03_constraint_demos.sql:18: ERROR:  insert or update on table "posts" violates foreign key constraint "posts_user_id_fkey"
+DETAIL:  Key (user_id)=(9999) is not present in table "users".
+-- Duplicate username: rejected by UNIQUE
+INSERT INTO users (username, email, password_hash)
+VALUES ('alex_chen', 'someone.else@example.com', 'demo_hash');
+psql:sql/sample_queries/03_constraint_demos.sql:22: ERROR:  duplicate key value violates unique constraint "users_username_key"
+DETAIL:  Key (username)=(alex_chen) already exists.
+ROLLBACK;
+ROLLBACK

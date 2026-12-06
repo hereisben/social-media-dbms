@@ -1,0 +1,67 @@
+-- Sample CRUD queries. Run only against a local social_media_test database.
+-- ROLLBACK restores record changes, but generated ID sequences may advance.
+-- Run the whole file at once.
+BEGIN;
+BEGIN
+-- CREATE: add a user, then a post by that user
+INSERT INTO users (username, email, password_hash, bio)
+VALUES ('demo_user', 'demo.user@example.com', 'demo_hash_demo_user', 'Created by the sample query.')
+RETURNING user_id, username, created_at;
+ user_id | username  |         created_at
+---------+-----------+----------------------------
+     322 | demo_user | 2026-12-07 02:16:30.218184
+(1 row)
+
+INSERT 0 1
+INSERT INTO posts (user_id, content)
+SELECT user_id, 'Hello from the sample query!'
+FROM users
+WHERE username = 'demo_user'
+RETURNING post_id, user_id, content;
+ post_id | user_id |           content
+---------+---------+------------------------------
+     174 |     322 | Hello from the sample query!
+(1 row)
+
+INSERT 0 1
+-- READ: the new post with its author
+SELECT p.post_id, u.username, p.content, p.created_at
+FROM posts p
+JOIN users u ON u.user_id = p.user_id
+WHERE u.username = 'demo_user';
+ post_id | username  |           content            |         created_at
+---------+-----------+------------------------------+----------------------------
+     174 | demo_user | Hello from the sample query! | 2026-12-07 02:16:30.218184
+(1 row)
+
+-- UPDATE: edit the post
+UPDATE posts
+SET content = 'Edited by the sample query.'
+WHERE user_id = (SELECT user_id FROM users WHERE username = 'demo_user')
+RETURNING post_id, content;
+ post_id |           content
+---------+-----------------------------
+     174 | Edited by the sample query.
+(1 row)
+
+UPDATE 1
+-- DELETE: remove the user; ON DELETE CASCADE removes the post too
+DELETE FROM users
+WHERE username = 'demo_user'
+RETURNING user_id, username;
+ user_id | username
+---------+-----------
+     322 | demo_user
+(1 row)
+
+DELETE 1
+SELECT COUNT(*) AS demo_posts_left
+FROM posts
+WHERE content = 'Edited by the sample query.';
+ demo_posts_left
+-----------------
+               0
+(1 row)
+
+ROLLBACK;
+ROLLBACK

@@ -1,0 +1,60 @@
+-- ON DELETE CASCADE demonstration.
+-- Run only against a local, seeded social_media_test database.
+-- Deleting a post also deletes its comments and likes.
+-- ROLLBACK restores all deleted records.
+-- Run the entire file together.
+BEGIN;
+BEGIN
+SELECT COUNT(*) AS comments_before
+FROM comments WHERE post_id = 17;
+ comments_before
+-----------------
+               4
+(1 row)
+
+SELECT COUNT(*) AS likes_before
+FROM likes WHERE post_id = 17;
+ likes_before
+--------------
+            5
+(1 row)
+
+DELETE FROM posts WHERE post_id = 17;
+DELETE 1
+SELECT COUNT(*) AS comments_after
+FROM comments WHERE post_id = 17;
+ comments_after
+----------------
+              0
+(1 row)
+
+SELECT COUNT(*) AS likes_after
+FROM likes WHERE post_id = 17;
+ likes_after
+-------------
+           0
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+-- Verify that the deleted records were restored.
+SELECT COUNT(*) AS posts_restored
+FROM posts WHERE post_id = 17;
+ posts_restored
+----------------
+              1
+(1 row)
+
+SELECT COUNT(*) AS comments_restored
+FROM comments WHERE post_id = 17;
+ comments_restored
+-------------------
+                 4
+(1 row)
+
+SELECT COUNT(*) AS likes_restored
+FROM likes WHERE post_id = 17;
+ likes_restored
+----------------
+              5
+(1 row)
