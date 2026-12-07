@@ -1,6 +1,6 @@
 # ER Diagram Notes
 
-These notes explain how the team ER diagram maps to the tables in `sql/schema.sql`.
+These notes explain how the team ER diagram maps to the tables in `sql/create_schema.sql`.
 
 ## Tables
 
@@ -29,8 +29,8 @@ On each relationship, the parent side is mandatory (every post has an author) an
 - A user can like a post only once, because (user_id, post_id) is the primary key of likes.
 - A person cannot send a friend request to themselves (CHECK requester_id <> receiver_id).
 - There is only one friendship record per pair of users, in either direction, because of a unique index on LEAST(requester_id, receiver_id) and GREATEST(requester_id, receiver_id).
-- Deleting a post also deletes its comments and likes (ON DELETE CASCADE). Deleting a user deletes everything that belongs to that user.
+- Deleting a post also deletes its comments and likes (ON DELETE CASCADE). Deleting a user cascades to related records through foreign keys defined with ON DELETE CASCADE.
 
 ## Normalization
 
-The schema follows BCNF under the project's rules. In every table, each determinant is a superkey, which helps reduce data redundancy and prevent update anomalies.
+The schema follows BCNF under the project's rules. For every nontrivial functional dependency, the determinant is a superkey, which helps reduce data redundancy and prevent update anomalies.

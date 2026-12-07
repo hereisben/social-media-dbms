@@ -2,6 +2,8 @@
 
 In our CS 157A presentation, we used the app to create, edit, and delete one study-group post. We used pgAdmin to check what changed in PostgreSQL after each action.
 
+Make sure the application and pgAdmin are connected to the same PostgreSQL database. Only create, update, and delete disposable demo records.
+
 ## 1. Sign in
 
 Sign in to the app with the demo account. The backend checks the password against its stored bcrypt hash and returns a token (JWT) that identifies the signed-in user.
